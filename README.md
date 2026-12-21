@@ -1,7 +1,14 @@
 # Tienda de juegos familiares (GitHub Pages)
 
 Sitio estático: tienda principal + Who's Who, Timeline, Trivia y Board game, con paso a paso y medición.
-Se genera desde `producto-nuevo/tienda` con `sh tools/build_pages.sh <carpeta>` (no editar los HTML acá a mano).
+Se edita a mano. El generador viejo (`tools/build_pages.sh`) no se usa más: pisaría estos cambios.
+
+## Muestra y generación
+- El cliente elige 4 personajes, cartas o casilleros y ve solo esos. El resto va tapado, antes y después de pagar.
+- La generación se conecta en un solo lugar: `Studio.makeSample` en `js/studio.js`. Hoy simula la espera. El formato de entrada y salida está ahí.
+- `js/crops.js` guarda en el teléfono los recortes grandes (hasta 1024 px) y los borra a las 24 horas.
+- Con `?demo=1` cada paso ofrece datos de muestra.
+- Las imágenes de `img/` son inventadas: ninguna persona es real.
 
 ## Publicar
 1. Subir esta carpeta a un repositorio de GitHub (rama `main`, en la raíz).

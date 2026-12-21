@@ -4,7 +4,7 @@
     {
       id: "whos-who", url: "whos-who.html", name: "Who's Who", tag: "New",
       line: "Guess the family member. Every face is someone you love.",
-      players: "2 players", age: "Ages 5+", time: "10 min", from: 69, sku: "juego-12",
+      players: "2 players", age: "Ages 5+", time: "10 min", from: 69, sku: "juego-12", photo: "img/producto-mesa-750.jpg",
       needs: "1 family photo",
     },
     {

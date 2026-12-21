@@ -7,6 +7,7 @@
   var MP_CDN = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@" + MP_VERSION;
   var MP_MODEL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
   var SMALL_PX = 120; // cara más chica que esto en la foto original: se marca para reemplazar
+  var BIG_PX = 1024;  // lado máximo del recorte para el personaje
   var detectorPromise = null;
 
   function withTimeout(p, ms) {
@@ -83,14 +84,29 @@
     return nms(boxes);
   }
 
-  // Recorte cuadrado alrededor de la cara (con margen para pelo y mentón), 320 px.
-  function crop(img, box, pad) {
-    pad = pad || 1.7;
-    var cx = box.x + box.w / 2, cy = box.y + box.h / 2 - box.h * 0.08, side = Math.max(box.w, box.h) * pad;
-    var c = document.createElement("canvas"); c.width = c.height = 320;
-    var ctx = c.getContext("2d"); ctx.fillStyle = "#eee"; ctx.fillRect(0, 0, 320, 320);
-    ctx.drawImage(img, cx - side / 2, cy - side / 2, side, side, 0, 0, 320, 320);
-    return { src: c.toDataURL("image/jpeg", 0.85), small: box.w < SMALL_PX, box: box };
+  // Cuadrado dentro de la foto original, centrado en la cara. Nunca sale de la foto ni la agranda.
+  function square(img, box, pad, down) {
+    var W = img.naturalWidth, H = img.naturalHeight;
+    var side = Math.min(Math.max(box.w, box.h) * pad, W, H);
+    var x = box.x + box.w / 2 - side / 2, y = box.y + box.h / 2 + box.h * down - side / 2;
+    return { x: Math.max(0, Math.min(x, W - side)), y: Math.max(0, Math.min(y, H - side)), side: side };
+  }
+  function draw(img, sq, max) {
+    var px = Math.max(1, Math.min(max, Math.round(sq.side))), c = document.createElement("canvas");
+    c.width = c.height = px;
+    var ctx = c.getContext("2d"); ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, sq.x, sq.y, sq.side, sq.side, 0, 0, px, px);
+    return c;
+  }
+
+  // Dos recortes por cara, los dos sacados del archivo original:
+  // src = miniatura ajustada a la cara, para reconocerla en pantalla.
+  // blob = el que se usa para el personaje: hasta 1024 px, con pelo, orejas y hombros.
+  async function crop(img, box, manual) {
+    var thumb = draw(img, square(img, box, manual ? 1 : 1.7, manual ? 0 : -0.08), 240);
+    var big = draw(img, square(img, box, manual ? 2 : 2.6, 0.1), BIG_PX);
+    var blob = await new Promise(function (res) { big.toBlob(res, "image/jpeg", 0.92); });
+    return { src: thumb.toDataURL("image/jpeg", 0.85), blob: blob, px: big.width, small: box.w < SMALL_PX, box: box };
   }
 
   async function detect(img) {
@@ -101,7 +117,9 @@
     try {
       var boxes = await runDetector(fn, img);
       boxes.sort(function (a, b) { return a.y - b.y || a.x - b.x; });
-      return { method: method, faces: boxes.map(function (b) { return crop(img, b); }) };
+      var faces = [];
+      for (var i = 0; i < boxes.length; i++) faces.push(await crop(img, boxes[i]));
+      return { method: method, faces: faces };
     } catch (e) {
       console.warn("detección falló", e);
       return { method: "manual", faces: null };
