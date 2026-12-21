@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>[BRAND] | Family Timeline game</title>
+<meta name="claude:search" content="Store page and step-by-step order flow for a personalized timeline card game: family photos and world events that players put in order by year. Orange and navy design, three steps, sample reviews and price.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script src="js/config.js"></script>
+<script src="js/track.js"></script>
+</head>
+<body data-game="timeline">
+<div class="topbar" id="topbar" hidden>
+  <button class="back" id="back" type="button" aria-label="Back">&#8249;</button>
+  <div class="prog"><div class="prog-fill" id="progFill"></div></div>
+  <span class="stepno" id="stepNo"></span>
+</div>
+<main>
+<section class="screen landing" id="s-landing" data-step="0" data-name="landing">
+  <div class="announce">Preview every card before you pay</div>
+  <header class="nav"><a class="logo" href="index.html">[BRAND]</a><nav class="links"><a href="index.html#games">Games</a><a href="index.html#how">How it works</a></nav><button class="btn sm" type="button" data-start>Create my game</button></header>
+  <div class="hero">
+    <div class="hero-copy">
+      <p class="kick">Family card game</p>
+      <h1>Your family story, as a <span class="hl">Timeline</span> game</h1>
+      <p class="lead">Your photos plus world events. Who remembers the year?</p>
+      <button class="btn big" id="ctaStart" type="button">Create my game</button>
+    </div>
+    <div class="hero-art" data-art="timeline" aria-hidden="true"></div>
+  </div>
+  <ul class="badges">
+    <li><b><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c3-5 6.5-7 10-7s7 2 10 7c-3 5-6.5 7-10 7S5 17 2 12z"/><circle cx="12" cy="12" r="3"/></svg></b>Preview before you pay</li>
+    <li><b><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></b>Fix any card before print</li>
+    <li><b><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></b>Photos deleted after 30 days</li>
+  </ul>
+  <div class="band" id="how">
+    <h2>Just 3 simple steps</h2>
+    <ol class="steps3"><li><span class="n">1</span><div class="ill" data-art="timeline"></div><b>Add 15 to 20 photos</b><span>Old and new</span></li><li><span class="n">2</span><div class="ill" data-av="2"></div><b>Pick the decade</b><span>The year if you know it</span></li><li><span class="n">3</span><div class="ill" data-av="3"></div><b>Play on game night</b><span>Printed and shipped to you</span></li></ol>
+    <button class="btn" type="button" data-start>Start now</button>
+  </div>
+  <div class="band">
+    <h2>How you play</h2>
+    <div class="play"><div><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="13" height="16" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h10"/></svg></span><b>Draw a card</b><small>A photo or a world event</small></div><div><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6"/></svg></span><b>Place it in your line</b><small>Before or after?</small></div><div><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v6h6"/><path d="M20 20v-6h-6"/><path d="M20 10a8 8 0 0 0-14-4L4 10M4 14a8 8 0 0 0 14 4l2-4"/></svg></span><b>Flip to check the year</b><small>10 in order wins</small></div></div>
+    <p class="muted center-t">2 to 8 players · ages 8+ · 20 minutes</p>
+  </div>
+  <div class="band peach">
+    <h2>What's in the box</h2>
+    <ul class="inbox"><li>54 cards: your photos and world events from your decades</li><li>The year on the back of every card</li><li>Box with your family name</li></ul>
+    <div class="price1"><span class="amt">$69</span><small>Second copy for the grandparents: $41 (40% off)</small><button class="btn" type="button" data-start>Create my game</button></div>
+  </div>
+  <div class="band">
+    <h2>More family games</h2>
+    <div class="ggrid" id="gameGrid"></div>
+  </div>
+  <div class="band faq">
+    <h2>Questions</h2>
+    <details><summary>We don&#x27;t know the exact year.</summary><p>The decade is enough. Same-decade cards count in any order.</p></details><details><summary>Old printed photos?</summary><p>Take a photo of the photo with your phone.</p></details><details><summary>Do I pay before I see it?</summary><p>No. You see your whole game first.</p></details><details><summary>What happens to my photos?</summary><p>Used only for your game. Deleted 30 days after delivery.</p></details><details><summary>Can I fix something?</summary><p>Yes, before we print.</p></details>
+  </div>
+  <div class="closing">
+    <h2>Ready for game night?</h2>
+    <button class="btn white" type="button" data-start>Create my game</button>
+  </div>
+  <footer class="foot"><p><a href="index.html">All games</a> &middot; <a href="whos-who.html">Who's Who</a> &middot; <a href="timeline.html">Timeline</a> &middot; <a href="trivia.html">Trivia</a> &middot; <a href="board-game.html">Board game</a></p><p>[BRAND] is operated by Zerftech LLC, Florida. <span class="proto-flag">Draft.</span></p></footer>
+  <div class="sticky landing-sticky" id="landingSticky"><button class="btn" type="button" data-start>Create my game &middot; from $69</button></div>
+</section>
+<div id="flow" hidden></div>
+</main>
+<script src="js/avatars.js"></script>
+<script src="js/games.js"></script>
+<script src="js/art.js"></script>
+<script src="js/landing.js"></script>
+<script src="js/pay.js"></script>
+<script src="js/flow.js"></script>
+</body>
+</html>

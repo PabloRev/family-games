@@ -1,0 +1,166 @@
+// Capa única de medición. Cada evento:
+// 1) se empuja a window.dataLayer (sirve para GTM si algún día se usa),
+// 2) va a GA4 (gtag) si hay GA4_MEASUREMENT_ID,
+// 3) va al Meta Pixel (fbq) si hay META_PIXEL_ID, con eventID para dedupe,
+// 4) si Conversions API está prendida, los eventos estándar se repiten por servidor (/api/track) con el mismo event_id.
+// Los IDs llegan de /js/config.js (variables del Worker). Vacíos = no se carga nada externo.
+// Ver eventos en consola: agregar ?debug_events=1 a la URL.
+(function () {
+  var C = Object.assign({ metaPixelId: "", ga4Id: "", capi: false, currency: "USD" }, window.TRACK_CONFIG || {});
+  var DEBUG = /[?&]debug_events=1/.test(location.search);
+  window.dataLayer = window.dataLayer || [];
+
+  // GA4 -> nombre de Meta. Estándar: track. Propios del funnel: trackCustom.
+  var META_STD = {
+    view_item: "ViewContent",
+    generate_lead: "Lead",
+    add_to_cart: "AddToCart",
+    begin_checkout: "InitiateCheckout",
+    add_payment_info: "AddPaymentInfo",
+    purchase: "Purchase",
+  };
+  var META_CUSTOM = {
+    start_funnel: "StartFunnel",
+    step_view: "FunnelStep",
+    photo_upload: "PhotoUpload",
+    faces_detected: "FacesDetected",
+    preview_generated: "PreviewGenerated",
+    view_item_list: "ViewGameList",
+    select_item: "SelectGame",
+  };
+
+  function cookie(name) {
+    var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    return m ? decodeURIComponent(m[1]) : "";
+  }
+
+  // _fbc a partir de fbclid si el píxel todavía no lo creó (sirve para CAPI).
+  (function () {
+    var m = location.search.match(/[?&]fbclid=([^&]+)/);
+    if (m && !cookie("_fbc")) {
+      document.cookie = "_fbc=fb.1." + Date.now() + "." + m[1] + "; path=/; max-age=7776000; SameSite=Lax";
+    }
+  })();
+
+  if (C.ga4Id) {
+    var g = document.createElement("script");
+    g.async = true;
+    g.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(C.ga4Id);
+    document.head.appendChild(g);
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", C.ga4Id);
+  }
+
+  if (C.metaPixelId) {
+    !(function (f, b, e, v, n, t, s) {
+      if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
+      if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = [];
+      t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+    })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+    window.fbq("init", C.metaPixelId);
+    window.fbq("track", "PageView");
+  }
+
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function metaParams(p) {
+    var out = {};
+    if (p.value != null) out.value = p.value;
+    if (p.currency) out.currency = p.currency;
+    if (p.items && p.items.length) {
+      out.content_ids = p.items.map(function (i) { return i.item_id; });
+      out.contents = p.items.map(function (i) { return { id: i.item_id, quantity: i.quantity || 1 }; });
+      out.content_type = "product";
+      out.num_items = p.items.reduce(function (a, i) { return a + (i.quantity || 1); }, 0);
+    }
+    // Parámetros propios del funnel (paso, fotos, caras) van tal cual en eventos custom.
+    ["step_number", "step_name", "photos", "faces_found", "faces_total", "method", "faces"].forEach(function (k) {
+      if (p[k] != null) out[k] = p[k];
+    });
+    return out;
+  }
+
+  function track(name, params, opts) {
+    params = params || {};
+    opts = opts || {};
+    var eventId = opts.eventId || name + "_" + uid();
+    var ecommerce = null;
+    if (params.items) {
+      ecommerce = { currency: params.currency || C.currency, value: params.value, items: params.items };
+      if (params.transaction_id) ecommerce.transaction_id = params.transaction_id;
+    }
+    var flat = {};
+    Object.keys(params).forEach(function (k) { if (k !== "items") flat[k] = params[k]; });
+
+    if (ecommerce) window.dataLayer.push({ ecommerce: null });
+    var dl = Object.assign({ event: name, event_id: eventId }, flat);
+    if (ecommerce) dl.ecommerce = ecommerce;
+    window.dataLayer.push(dl);
+
+    if (C.ga4Id && window.gtag) window.gtag("event", name, Object.assign({}, params, { event_id: eventId }));
+
+    var mp = metaParams(params);
+    if (C.metaPixelId && window.fbq) {
+      if (META_STD[name]) window.fbq("track", META_STD[name], mp, { eventID: eventId });
+      else if (META_CUSTOM[name]) window.fbq("trackCustom", META_CUSTOM[name], mp, { eventID: eventId });
+    }
+
+    if (C.capi && META_STD[name] && name !== "purchase" && name !== "add_payment_info") {
+      var payload = JSON.stringify({
+        event_name: META_STD[name],
+        event_id: eventId,
+        event_source_url: location.href,
+        custom_data: mp,
+        em: opts.emHash || undefined,
+        fbp: cookie("_fbp") || undefined,
+        fbc: cookie("_fbc") || undefined,
+      });
+      try {
+        if (navigator.sendBeacon) navigator.sendBeacon("/api/track", new Blob([payload], { type: "application/json" }));
+        else fetch("/api/track", { method: "POST", body: payload, keepalive: true, headers: { "Content-Type": "application/json" } });
+      } catch (e) {}
+    }
+
+    if (DEBUG) console.log("[track]", name, META_STD[name] || META_CUSTOM[name] || "-", eventId, params);
+    return eventId;
+  }
+
+  // Purchase en /gracias: una sola vez por pedido aunque recarguen la página.
+  function purchase(d) {
+    var key = "purchase_sent_" + d.session;
+    try { if (localStorage.getItem(key)) return; } catch (e) {}
+    track("purchase", {
+      transaction_id: d.transaction_id,
+      value: d.value,
+      currency: d.currency,
+      items: d.items,
+    }, { eventId: "purchase_" + d.session });
+    try { localStorage.setItem(key, "1"); } catch (e) {}
+  }
+
+  async function sha256(s) {
+    var buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+  }
+
+  // Mail del paso a paso. Con servidor va a /api/lead. En sitio estático va a C.leadEndpoint
+  // (un formulario que acepte POST, por ejemplo Formspree o un Google Apps Script). Sin endpoint no se guarda.
+  window.sendLead = function (d) {
+    try {
+      if (C.leadEndpoint) {
+        if (!/^https:\/\//.test(C.leadEndpoint)) return;
+        var fd = new FormData();
+        Object.keys(d).forEach(function (k) { if (d[k] != null) fd.append(k, d[k]); });
+        fetch(C.leadEndpoint, { method: "POST", body: fd, mode: "no-cors", keepalive: true }).catch(function () {});
+      } else if (!C.staticSite) {
+        fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify(d) }).catch(function () {});
+      }
+    } catch (e) {}
+  };
+
+  window.Track = { track: track, purchase: purchase, sha256: sha256, cookie: cookie, config: C };
+})();
