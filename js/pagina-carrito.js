@@ -1,8 +1,12 @@
 // Pantalla del carrito: juegos, copias, descuentos, pack, envío y pago.
 (function () {
   var T = window.Track || { track: function () {} }, esc = Landing.esc, box = document.getElementById("cart");
-  var DEMO = /[?&]demo=1/.test(location.search), zip = "", ship = null, undo = null, busy = false, warn = "";
-  try { zip = sessionStorage.getItem("fg_zip") || ""; } catch (e) {}
+  var DEMO = /[?&]demo=1/.test(location.search), zip = "", rates = null, mode = Price.shipOptions[0].id, undo = null, busy = false, warn = "";
+  try {
+    zip = sessionStorage.getItem("fg_zip") || "";
+    var saved = sessionStorage.getItem("fg_ship");
+    if (Price.shipOptions.some(function (o) { return o.id === saved; })) mode = saved;
+  } catch (e) {}
   function $(id) { return document.getElementById(id); }
   function on(sel, fn) { [].slice.call(box.querySelectorAll(sel)).forEach(function (el) { el.onclick = function () { fn(el); }; }); }
   function money(c) { return "$" + (c % 100 ? (c / 100).toFixed(2) : c / 100); }
@@ -41,6 +45,14 @@
       '<a class="morelink" href="index.html' + Cart.demo() + '#games">See all games</a></section>';
   }
 
+  // Aparece cuando ya hay código postal: antes no se sabe si llegamos ahí.
+  function shipHtml() {
+    if (!rates) return "";
+    return '<fieldset class="shipopts"><legend>How should we ship it?</legend>' + Price.shipOptions.map(function (o) {
+      return '<label><input type="radio" name="ship" value="' + o.id + '"' + (o.id === mode ? " checked" : "") + "><span><strong>" + o.name + "</strong><small>" + o.note + "</small></span><b>" + money(rates[o.id]) + "</b></label>";
+    }).join("") + "</fieldset>";
+  }
+
   function render() {
     var a = Cart.read();
     Landing.cartLink();
@@ -48,15 +60,15 @@
       box.innerHTML = '<h1>Your cart</h1><p class="cempty">Your cart is empty.</p>' + (undo ? undoHtml() : "") + '<a class="btn" href="index.html' + Cart.demo() + '#games">Choose a game</a>';
       wireUndo(); return;
     }
-    var p = Cart.price(a), rate = Pay.enabled || DEMO, sum = p.total * 100 + (ship || 0);
+    var p = Cart.price(a), rate = Pay.enabled || DEMO, sum = p.total * 100 + (rates ? rates[mode] : 0);
     box.innerHTML = "<h1>Your cart</h1>" + (/[?&]canceled=1/.test(location.search) ? '<p class="draftnote">You were not charged. Your games are still here.</p>' : "") +
       '<ul class="clines">' + a.map(function (l) { return lineHtml(l, p); }).join("") + "</ul>" + (undo ? undoHtml() : "") + '<p class="muted small keep">Your cart and photos stay on this phone for 7 days.</p>' +
       (Cart.pack() ? packHtml(a) : moreHtml(a)) +
       '<div class="summary"><div class="row"><span>' + (p.units.length === 1 ? "1 game" : p.units.length + " games") + "</span><b>" + money(p.list * 100) + "</b></div>" +
       (p.saved ? '<div class="row save"><span>You save</span><b>&minus;' + money(p.saved * 100) + "</b></div>" : "") +
-      (rate ? '<form class="row zip" id="zipForm" novalidate><label for="zip">Ship to ZIP code</label><input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="33101" value="' + esc(zip) + '" aria-describedby="zipErr"><b id="shipCost">' + (ship === null ? "" : money(ship)) + '</b></form><p class="err" id="zipErr" role="alert" hidden></p>' + (Pay.enabled ? "" : '<p class="muted small">Sample rate, only for this demo.</p>')
+      (rate ? '<form class="row zip" id="zipForm" novalidate><label for="zip">Ship to ZIP code</label><input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="33101" value="' + esc(zip) + '" aria-describedby="zipErr"><b id="shipCost"></b></form><p class="err" id="zipErr" role="alert" hidden></p>' + shipHtml() + (Pay.enabled ? "" : '<p class="muted small">Sample rate, only for this demo.</p>')
         : '<div class="row"><span>Shipping (US)</span><b>Added at checkout</b></div>') +
-      '<div class="row total"><span>' + (rate && ship === null ? "Total before shipping" : "Total") + "</span><b>" + money(sum) + "</b></div></div>" +
+      '<div class="row total"><span>' + (rate && !rates ? "Total before shipping" : "Total") + "</span><b>" + money(sum) + "</b></div></div>" +
       '<p class="err" id="payErr" role="alert"' + (warn ? "" : " hidden") + ">" + esc(warn) + '</p><div class="spacer"></div><div class="sticky"><button class="btn" id="payBtn" type="button">Continue to payment</button></div>';
     wire(a, p);
   }
@@ -64,7 +76,7 @@
   function undoHtml() { return '<p class="undo">Removed ' + esc(game(window.SKUS[undo.line.sku].game).name) + '. <button type="button" class="link" id="undo">Undo</button></p>'; }
   function wireUndo() { if ($("undo")) $("undo").onclick = function () { Cart.restore(undo.line, undo.at); undo = null; changed("Your game is back."); }; }
   // Cambió la cantidad de juegos: el envío se vuelve a pedir.
-  function changed(t) { ship = null; warn = ""; render(); say(t); if (zip.length === 5) quote(); }
+  function changed(t) { rates = null; warn = ""; render(); say(t); if (zip.length === 5) quote(); }
   function idOf(el) { return el.closest(".cline").getAttribute("data-id"); }
   function focus(id, sel) { var el = [].slice.call(box.querySelectorAll(".cline")).filter(function (x) { return x.getAttribute("data-id") === id; })[0], b = el && el.querySelector(sel); if (b && !b.disabled) b.focus(); }
   function step(el, d, sel) { var id = idOf(el), l = Cart.read().filter(function (x) { return x.id === id; })[0]; if (l && Cart.setQty(id, l.qty + d)) { undo = null; changed("Updated. " + (l.qty + d) + (l.qty + d === 1 ? " copy." : " copies.")); focus(id, sel); } }
@@ -73,8 +85,8 @@
     var err = $("zipErr"), z = zip;
     if (!/^\d{5}$/.test(z)) { if (err) { err.textContent = "Enter a 5-digit ZIP code."; err.hidden = false; } return Promise.resolve(false); }
     $("shipCost").textContent = "…";
-    var n = Cart.count(), ask = Pay.enabled ? Pay.shipping(z, Cart.read()) : Promise.resolve(800 + 300 * (n - 1));
-    return ask.then(function (c) { if (z !== zip || n !== Cart.count()) return false; ship = c; try { sessionStorage.setItem("fg_zip", z); } catch (e) {} var had = document.activeElement && document.activeElement.id === "zip"; render(); if (had) $("zip").focus(); return true; })
+    var n = Cart.count(), ask = Pay.enabled ? Pay.shipping(z, Cart.read()) : Promise.resolve(Price.shipping(n));
+    return ask.then(function (r) { if (z !== zip || n !== Cart.count()) return false; rates = r; try { sessionStorage.setItem("fg_zip", z); } catch (e) {} var had = document.activeElement && document.activeElement.id === "zip"; render(); if (had) $("zip").focus(); return true; })
       .catch(function (e) {
         if (z !== zip || !$("zipErr")) return false;
         $("shipCost").textContent = ""; $("zipErr").hidden = false;
@@ -95,9 +107,17 @@
     if ($("packOff")) $("packOff").onclick = function () { Cart.pack(false); render(); };
     if ($("addCopy")) $("addCopy").onclick = function () { Cart.setQty(a[0].id, 2); undo = null; changed("Second copy added."); };
     if ($("zip")) {
-      $("zip").oninput = function () { var v = this.value.replace(/\D/g, ""); if (v !== this.value) this.value = v; zip = v; $("zipErr").hidden = true; if (ship !== null) { ship = null; $("shipCost").textContent = ""; } if (v.length === 5) quote(); };
+      $("zip").oninput = function () { var v = this.value.replace(/\D/g, ""); if (v !== this.value) this.value = v; zip = v; $("zipErr").hidden = true; if (rates) { var at = this.selectionStart; rates = null; render(); $("zip").focus(); $("zip").setSelectionRange(at, at); } if (v.length === 5) quote(); };
       $("zipForm").onsubmit = function (e) { e.preventDefault(); quote(); };
     }
+    [].slice.call(box.querySelectorAll('input[name="ship"]')).forEach(function (el) {
+      el.onchange = function () {
+        mode = el.value; warn = "";
+        try { sessionStorage.setItem("fg_ship", mode); } catch (e) {}
+        render(); box.querySelector('input[name="ship"]:checked').focus();
+        say("Shipping changed. Your total is " + money(p.total * 100 + rates[mode]) + ".");
+      };
+    });
     $("payBtn").onclick = function () { pay(a, p); };
   }
 
@@ -108,12 +128,12 @@
     if (busy) return;
     warn = "";
     if (!Pay.enabled) { fail("Checkout is not open yet. You were not charged."); return; }
-    if (ship === null) { quote().then(function (ok) { if (ok) say("Shipping added. Check your total."); else if ($("zip")) $("zip").focus(); }); return; }
+    if (!rates) { quote().then(function (ok) { if (ok) say("Shipping added. Check your total."); else if ($("zip")) $("zip").focus(); }); return; }
     var its = items(p), b = $("payBtn");
     T.track("begin_checkout", { currency: "USD", value: p.total, items: its });
     busy = true; b.disabled = true; b.textContent = "Opening checkout…";
-    Pay.go({ cart: a, zip: zip, email: a[a.length - 1].email, total: p.total * 100 + ship, value: p.total, items: its }).catch(function (e) {
-      busy = false; ship = e.message === "price_changed" ? null : ship; render();
+    Pay.go({ cart: a, zip: zip, ship: mode, email: a[a.length - 1].email, total: p.total * 100 + rates[mode], value: p.total, items: its }).catch(function (e) {
+      busy = false; if (e.message === "price_changed") rates = null; render();
       fail({ price_changed: "The price changed. Check your new total, then continue.", already_paid: "This order is already paid. Check your email.", payment_pending: "A payment for this order is still open. Wait a few minutes.", sample_not_ready: "One of your samples is not ready. Open the game and check it.", not_ready: "Checkout is not open yet. You were not charged.", too_many: "Too many tries today. Please come back tomorrow." }[e.message] || "We could not open the payment page. You were not charged. Try again.");
       if (e.message === "price_changed" && zip.length === 5) quote();
     });
@@ -121,7 +141,7 @@
 
   // Volver con "atrás" desde Stripe, o cambiar el carrito en otra pestaña.
   window.addEventListener("pageshow", function (e) { if (e.persisted) { busy = false; render(); } });
-  window.addEventListener("storage", function (e) { if (e.key === "fg_cart") { ship = null; render(); if (zip.length === 5 && $("zip")) quote(); } });
+  window.addEventListener("storage", function (e) { if (e.key === "fg_cart") { rates = null; render(); if (zip.length === 5 && $("zip")) quote(); } });
   Landing.init({ game: null });
   render();
   if (zip.length === 5 && $("zip")) quote();

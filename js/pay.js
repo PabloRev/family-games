@@ -14,11 +14,11 @@
 
   window.Pay = {
     enabled: !!API,
-    // Centavos de envío para ese código postal.
-    shipping: function (zip, a) { return call("cotizar", { zip: zip, lineas: lines(a) }).then(function (r) { return r.envio; }); },
-    // o: { cart, zip, email, total (centavos, con envío), value, items }
+    // Centavos de cada forma de envío para ese código postal: { standard, economy }.
+    shipping: function (zip, a) { return call("cotizar", { zip: zip, lineas: lines(a) }).then(function (r) { return r.envios; }); },
+    // o: { cart, zip, ship (forma de envío), email, total (centavos, con envío), value, items }
     go: function (o) {
-      return call("pagar", { lineas: lines(o.cart), zip: o.zip, email: o.email, total: o.total }).then(function (r) {
+      return call("pagar", { lineas: lines(o.cart), zip: o.zip, modo_envio: o.ship, email: o.email, total: o.total }).then(function (r) {
         if (!/^https:\/\/checkout\.stripe\.com\//.test(r.url)) throw new Error("bad_url");
         // Para que gracias.html mida la compra y saque estos juegos del carrito.
         try { localStorage.setItem("pending_order", JSON.stringify({ value: o.value, items: o.items, lines: o.cart.map(function (l) { return l.id; }), at: Date.now() })); } catch (e) {}

@@ -10,6 +10,11 @@
     { game: "board", from: "2027-01-11", to: "2027-01-17" },
   ];
   var WEEK = 20, STEPS = [0, 20, 30, 40]; // % del primer juego, segundo, tercero, cuarto y siguientes
+  // Formas de envío, en centavos. La primera es la que viene marcada.
+  var SHIP = [
+    { id: "standard", name: "Standard", note: "Usually 1 to 5 business days after we print it. With tracking.", first: 995, extra: 300 },
+    { id: "economy", name: "Economy", note: "14 to 30 days after we print it. No tracking.", first: 895, extra: 300 },
+  ];
   var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
   // Con ?demo=1&day=2027-01-05 se ve cómo queda la tienda otro día.
@@ -40,6 +45,9 @@
     now: function (game, base) { return onSale(game) ? cut(base, WEEK) : base; },
     second: function (base) { return cut(base, STEPS[1]); },
     cart: cart,
+    shipOptions: SHIP,
+    // { standard: centavos, economy: centavos } para esa cantidad de juegos.
+    shipping: function (n) { var r = {}; SHIP.forEach(function (o) { r[o.id] = o.first + o.extra * (n - 1); }); return r; },
     rule: "2nd game 20% off, 3rd 30% off, 4th and more 40% off",
     ends: function () { var o = offer(); if (!o) return ""; return o.to === today() ? "Ends today" : "Ends " + DAYS[new Date(o.to + "T12:00:00Z").getUTCDay()]; },
   };
