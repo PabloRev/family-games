@@ -10,8 +10,8 @@
   function picture(id, big) {
     if (!hasPhoto(id)) return Art.svg(id);
     var src = "img/producto-" + id;
-    return big ? '<img src="' + src + '.jpg" srcset="' + src + "-750.jpg 750w, " + src + '.jpg 1200w" sizes="(min-width:760px) 540px, 100vw" width="1200" height="1500" alt="">'
-      : '<img alt="" loading="lazy" src="' + src + '-750.jpg">';
+    return big ? '<img src="' + src + '.jpg" srcset="' + src + "-750.jpg 750w, " + src + '.jpg 1200w" sizes="(min-width:760px) 540px, 100vw" width="1200" height="1000" class="prod" alt="">'
+      : '<img alt="" loading="lazy" src="' + src + '-tarjeta.jpg">';
   }
 
   function gameCard(g) {
