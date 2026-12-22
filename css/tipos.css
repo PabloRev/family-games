@@ -39,6 +39,6 @@
 @media(min-width:760px){
   .types{display:flex;justify-content:center;gap:10px}
   .types a{flex-direction:row;gap:10px;padding:0 20px;font-size:16px}
-  .tipo .hero .shot img{aspect-ratio:1/.92}
+  .tipo .hero .shot img:not(.prod){aspect-ratio:1/.92}
   .tipo .band .ggrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
