@@ -45,7 +45,7 @@
   }
 
   document.getElementById("s-landing").innerHTML =
-    '<header class="nav"><a class="logo" href="index.html">family games</a><nav class="links"><a href="#games">Games</a><a href="#how">How it works</a></nav></header>' +
+    '<header class="nav"><details class="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary></details><a class="logo" href="index.html">family games</a><nav class="links" aria-label="Main"><a href="family-games.html" data-type="family">Family games</a><a href="couples-games.html" data-type="couples">For couples</a><a href="kids-games.html" data-type="kids">For kids</a><a href="photo-puzzles.html" data-type="puzzles">Photo puzzles</a><a href="#how">How it works</a></nav></header>' +
     '<nav class="types" aria-label="Kinds of games">' + Object.keys(TYPES).map(function (k) { return '<a href="' + TYPES[k].url + '" data-type="' + k + '"' + (k === type ? ' aria-current="page"' : "") + "><i></i>" + TYPES[k].tab + "</a>"; }).join("") + "</nav>" +
     '<div class="hero"><div class="hero-copy"><h1>' + esc(t.h1) + '</h1><p class="lead">' + esc(t.lead) + '</p><a class="btn white" id="ctaStart" href="#games">' + t.cta + "</a></div>" +
     '<div class="shot"><img src="img/' + t.photo + '.jpg" srcset="img/' + t.photo + "-750.jpg 750w, img/" + t.photo + '.jpg 1200w" sizes="(min-width:760px) 540px, 100vw" width="1200" height="1500" fetchpriority="high" style="object-position:50% ' + t.at + '%" alt="' + esc(t.alt) + '"><small>Illustration</small></div></div>' +

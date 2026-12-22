@@ -6,28 +6,28 @@
       h1: ["Their first game,", "full of family"], lead: "12 photos of your people. 24 matching cards.",
       steps: [["Add 12 photos", "Faces, pets or places.", "faces"], ["Check your sample", "See 4 cards before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Lay the cards face down"], ["eye", "Turn over two"], ["cup", "Same photo? Keep the pair"]],
-      box: ["24 thick square cards", "Every photo twice", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["24 thick square cards", "Every photo twice", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["What photos work best?", "One face per photo, close and clear. Pets are great too."], ["How big are the cards?", "3.5 inches on each side. Easy for small hands."]],
     },
     tictactoe: {
       h1: ["Kids against", "grown-ups"], lead: "Tic tac toe with your family's faces on the pieces.",
       steps: [["Add 6 to 10 faces", "One close photo each.", "faces"], ["Make two teams", "Red against blue.", "teams"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["face", "Pick your team"], ["grid", "Take turns to place a face"], ["cup", "Three in a row wins"]],
-      box: ["Thick game board, 5 by 5 inches", "10 round pieces with your faces", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["Thick game board, 5 by 5 inches", "10 round pieces with your faces", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["I have fewer than 10 faces", "That's fine. With 6 to 9 faces, some of them repeat."], ["Is it safe for small kids?", "Pieces are 1.25 inches wide. Not for children under 3."]],
     },
     four: {
       h1: ["Four faces", "in a row wins"], lead: "Two teams, 42 pieces, and your family on every one.",
       steps: [["Add 6 to 14 faces", "One close photo each.", "faces"], ["Make two teams", "Red against blue.", "teams"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["face", "Pick your team"], ["grid", "Fill each column from the bottom up"], ["cup", "Line up four of your team"]],
-      box: ["Fold-out board that lies flat on the table", "42 round pieces with your faces", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["Fold-out board that lies flat on the table", "42 round pieces with your faces", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["Does the board stand up?", "No. It lies flat on the table, so it folds and fits in a small box."], ["Is it safe for small kids?", "Pieces are 1 inch wide. Not for children under 3."]],
     },
     puzzle: {
       h1: ["Your best photo,", "in pieces"], lead: "Pick 24 or 48 big square pieces.", cta: "Create my puzzle",
       steps: [["Add one photo", "Big, clear, with good light.", "photo"], ["Pick 24 or 48 pieces", "Easy or not so easy.", "sizes"], ["Build it together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Mix the pieces"], ["grid", "Put them side by side"], ["heart", "See your family again"]],
-      box: ["24 or 48 thick square pieces, 2 inches each", "Finished size: 12 by 8 or 16 by 12 inches", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["24 or 48 thick square pieces, 2 inches each", "Finished size: 12 by 8 or 16 by 12 inches", "Box with your photo and family name"], second: "Second copy for the grandparents",
       tiers: [["24 pieces", 49, "Ages 4+"], ["48 pieces", 59, "Ages 6+"]],
       faq: [["Do the pieces lock together?", "No. They are square, with straight edges, and lie side by side."], ["What photo works best?", "The original from your phone, not a screenshot. Leave some space around the faces."]],
     },
@@ -63,35 +63,35 @@
       h1: ["Your family,", "in every suit"], lead: "A real deck of 52 cards and 2 jokers. Each suit is one person you love.",
       steps: [["Add 4 to 8 faces", "Each suit is a person.", "suits"], ["Check your sample", "See 4 cards before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["face", "Faces take the place of the symbols"], ["cards", "Numbers stay in the corners"], ["cup", "Play any card game you know"]],
-      box: ["52 cards and 2 jokers", "4 aces and 12 kings, queens and jacks with your people", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["52 cards and 2 jokers", "4 aces and 12 kings, queens and jacks with your people", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["We are more than 4", "Add up to 8 people. The extra ones become kings, queens and jacks."], ["Can we use it for normal card games?", "Yes. It is a full deck in the usual size."]],
     },
     poker: {
       h1: ["Poker night,", "all family"], lead: "Your own deck, 100 chips and rules anyone can learn.",
       steps: [["Add 4 to 8 faces", "Each suit is a person.", "suits"], ["Check your sample", "See 4 cards before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Get 2 cards. 5 more go on the table"], ["chat", "Bet your chips, or pass"], ["cup", "Best 5 cards win the chips"]],
-      box: ["52 cards and 2 jokers with your faces", "100 plain plastic chips in 4 colors", "One page with the rules and the winning hands", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["52 cards and 2 jokers with your faces", "100 plain plastic chips in 4 colors", "One page with the rules and the winning hands", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["Nobody here knows poker", "That's fine. The rules and the winning hands fit on one page."], ["Do we play for money?", "No. The chips are only for fun."], ["We are more than 4", "Add up to 8 people. The extra ones become kings, queens and jacks."]],
     },
     crazy: {
       h1: ["Your game,", "your name on it"], lead: "Match the color or the number. Be the first with no cards.",
       steps: [["Add 4 faces", "Each one gets a color.", "faces"], ["Name your game", "And pick the word you all shout.", "shout"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Match the color or the number"], ["chat", "One card left? Shout your word"], ["cup", "No cards left? You win"]],
-      box: ["108 cards in 4 colors, with your 4 faces", "Skip, Turn, +2 and Wild cards", "Your rules card, with your shout", "Box with the name you pick"], second: "Second copy for the grandparents",
+      box: ["108 cards in 4 colors, with your 4 faces", "Skip, Turn, +2 and Wild cards", "Your rules card, with your shout", "Box with your photo and the name you pick"], second: "Second copy for the grandparents",
       faq: [["What can we call it?", "Almost anything, like Crazy Fergusons. Names of other games are not allowed."], ["We are more than 4", "Pick 4 for the cards this time. Up to 8 people can play."]],
     },
     bingo: {
       h1: ["Bingo!", "It's grandma"], lead: "Your family photos in place of the numbers.",
       steps: [["Add 12 to 24 photos", "Faces, pets or places.", "faces"], ["Check your sample", "See 4 cards before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Draw a card and call it out"], ["eye", "Find it on your board"], ["cup", "Five in a row wins"]],
-      box: ["6 different bingo boards", "54 calling cards", "96 markers", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["6 different bingo boards", "54 calling cards", "96 markers", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["I have fewer than 24 photos", "That's fine. We fill the other squares with simple drawings."], ["We are more than 6", "Play in teams. Two people can share a board."]],
     },
     checkers: {
       h1: ["Checkers,", "face to face"], lead: "Two teams, with your family on every piece.",
       steps: [["Add 4 to 24 faces", "One close photo each.", "faces"], ["Make two teams", "Red against blue.", "teams"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["face", "Pick your team"], ["grid", "Move on the diagonal and jump to capture"], ["cup", "Take all their pieces to win"]],
-      box: ["Folding board that lies flat", "24 round pieces with your faces", "One page with the rules", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["Folding board that lies flat", "24 round pieces with your faces", "One page with the rules", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["How do I make a king?", "Put a captured piece under yours, like in classic checkers."], ["I have fewer than 24 faces", "That's fine. Some of them repeat."]],
     },
     charades: {
@@ -105,21 +105,21 @@
       h1: ["Don't get stuck", "with the grumpy one"], lead: "Old Maid with your own family. Every card has a pair, but one.",
       steps: [["Add 8 to 18 faces", "Pets are great too.", "faces"], ["Pick the grumpy one", "That card has no pair.", "grumpy"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["eye", "Take a card from the next player"], ["cards", "Got a pair? Put it down"], ["face", "Left with the grumpy one? You lose"]],
-      box: ["35 cards: 17 pairs and 1 grumpy card", "One page with the rules", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["35 cards: 17 pairs and 1 grumpy card", "One page with the rules", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["I have fewer than 18 photos", "That's fine. Some faces make more than one pair, each in its own color."], ["Will the grumpy one get upset?", "Pick someone who can take a joke. The dog works too."]],
     },
     gofish: {
       h1: ["Got any", "grandmas?"], lead: "Go Fish with 9 of your family photos.",
       steps: [["Add 9 photos", "Faces, pets or places.", "faces"], ["Check your sample", "See 4 cards before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["chat", "Ask a player for a face"], ["cards", "They don't have it? Draw a card"], ["cup", "Most sets of 4 wins"]],
-      box: ["36 cards: 9 photos, 4 of each", "One page with the rules", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["36 cards: 9 photos, 4 of each", "One page with the rules", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["Can kids play before they read?", "Yes. They ask by name: do you have a grandma?"], ["What photos work best?", "One face per photo, close and clear. Pets are great too."]],
     },
     dominoes: {
       h1: ["Faces,", "not dots"], lead: "Dominoes for kids who don't count yet.",
       steps: [["Add 7 faces", "They take the place of the dots.", "faces"], ["Check your sample", "See 4 pieces before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Take your pieces"], ["face", "Match a face to the same face"], ["cup", "First with no pieces wins"]],
-      box: ["28 thick cardboard pieces, 1 by 2 inches", "7 faces in every mix", "One page with the rules", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["28 thick cardboard pieces, 1 by 2 inches", "7 faces in every mix", "One page with the rules", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["We are fewer than 7", "Add pets, the house or a favorite toy."], ["Is it safe for small kids?", "Pieces are 1 by 2 inches. Not for children under 3."]],
     },
     snakes: {
@@ -133,21 +133,21 @@
       h1: ["Your photo,", "piece by piece"], lead: "24 classic pieces that lock together.", cta: "Create my puzzle",
       steps: [["Add one photo", "Big, clear, with good light.", "photo"], ["Check your sample", "See 4 pieces before you pay.", "lock"], ["Build it together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Mix the pieces"], ["grid", "Lock them together"], ["heart", "See your family again"]],
-      box: ["24 pieces that lock together", "Finished size: 8.25 by 10.5 inches", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["24 pieces that lock together", "Finished size: 8.25 by 10.5 inches", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["What photo works best?", "The original from your phone, not a screenshot. Leave some space around the faces."], ["Is it safe for small kids?", "Not for children under 3."]],
     },
     twosided: {
       h1: ["Flip it over", "for the secret"], lead: "Your photo on the front. A hidden message on the back.", cta: "Create my puzzle",
       steps: [["Add one photo", "That is the front.", "photo"], ["Write your secret", "Or add a second photo.", "secret"], ["Watch them find it", "We print it and ship it to your door.", "box"]],
       play: [["grid", "Build the photo"], ["cards", "Turn over every piece"], ["heart", "Build it again and read the message"]],
-      box: ["24 thick square pieces, 2 inches each, printed on both sides", "Finished size: 12 by 8 inches", "Box with your family name"], second: "Second copy for the grandparents",
+      box: ["24 thick square pieces, 2 inches each, printed on both sides", "Finished size: 12 by 8 inches", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["What can I write?", "Up to 90 letters. A birthday wish, a trip or a big question."], ["Do the pieces lock together?", "No. They are square, with straight edges, and lie side by side."]],
     },
     couplecards: {
       h1: ["Two hearts,", "one deck"], lead: "One of you is hearts and diamonds. The other is spades and clubs.",
       steps: [["Add your names", "And one photo each.", "pair"], ["Check your sample", "See 4 cards before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["face", "Faces take the place of the symbols"], ["cards", "Numbers stay in the corners"], ["cup", "Play any card game you know"]],
-      box: ["52 cards and 2 jokers", "Aces, kings, queens and jacks of the two of you", "Box with your names"], second: "Second game, a gift for another couple",
+      box: ["52 cards and 2 jokers", "Aces, kings, queens and jacks of the two of you", "Box with your photo and names"], second: "Second game, a gift for another couple",
       faq: [["Can we use it for normal card games?", "Yes. It is a full deck in the usual size."], ["Is it a good wedding gift?", "Yes. You only need one photo of each person and their OK."]],
     },
     never: {
@@ -235,7 +235,7 @@
     : '<div class="price1"><span class="amt" data-price="' + g.from + '">$' + g.from + '</span><span class="sale-note" data-sale hidden></span><small>' + p.second + ': <span data-second="' + g.from + '"></span> (20% off)</small>' + start(cta) + "</div>";
 
   document.getElementById("s-landing").innerHTML =
-    '<header class="nav"><a class="logo" href="index.html">family games</a><nav class="links"><a href="index.html#games">Games</a><a href="#how">How it works</a></nav></header>' +
+    '<header class="nav"><details class="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary></details><a class="logo" href="index.html">family games</a><nav class="links" aria-label="Main"><a href="family-games.html" data-type="family">Family games</a><a href="couples-games.html" data-type="couples">For couples</a><a href="kids-games.html" data-type="kids">For kids</a><a href="photo-puzzles.html" data-type="puzzles">Photo puzzles</a><a href="#how">How it works</a></nav></header>' +
     '<div class="hero"><div class="hero-copy"><h1>' + p.h1[0] + ' <span class="u">' + p.h1[1] + '<svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6C25 1 70 1 99 5 70 4 30 5 1 8z" fill="#d94e18"/></svg></span></h1><p class="lead">' + p.lead + '</p><button class="btn" id="ctaStart" type="button">' + cta + '</button></div><div class="hero-art" data-art="' + id + '"></div></div>' +
     '<p class="strip">' + (p.adult ? "For adults only, 18+" : "See a sample before you pay") + "</p>" +
     '<div class="band mint" id="how"><h2>Just 3 simple steps</h2><p class="intro">About 5 minutes on your phone</p><ol class="steps">' + p.steps.map(function (s, i) { var sc = SCENE[s[2]](); return '<li class="step"><div class="' + sc[0] + '" aria-hidden="true">' + sc[1] + '</div><div class="top"><span class="n">' + (i + 1) + "</span><b>" + s[0] + "</b></div><p>" + s[1] + "</p></li>"; }).join("") + "</ol></div>" +

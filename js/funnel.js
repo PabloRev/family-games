@@ -137,13 +137,14 @@
   async function handleFiles(files) {
     if (!files.length || uploading) return;
     uploading = true;
-    $("photoErr").hidden = true;
+    $("photoErr").hidden = $("facesErr").hidden = true;
     if (current !== "faces") show("faces");
     $("detecting").hidden = false; $("facesFound").hidden = true; $("manual").hidden = true;
     $("facesNext").disabled = $("addPhoto").disabled = true;
-    var found = 0, opened = 0, method = "manual";
+    var found = 0, opened = 0, gifs = 0, method = "manual";
     for (var i = 0; i < files.length; i++) {
       var img;
+      if (await Crops.isGif(files[i])) { gifs++; continue; }
       try { img = await Faces.loadImage(files[i]); } catch (e) { console.warn("no se pudo abrir la foto"); continue; }
       opened++; lastPhoto = img;
       var r = await Faces.detect(img);
@@ -153,7 +154,15 @@
     uploading = false;
     save();
     $("detecting").hidden = true; $("addPhoto").disabled = false;
-    if (!opened) { $("photoErr").hidden = false; show("photo"); return; }
+    var skipped = files.length - opened, why = gifs ? Crops.NO_GIF : "We can't open that file. Try a JPG or PNG photo.";
+    if (!opened) {
+      // Si ya había caras, el aviso va en esta pantalla: no se pierde lo hecho.
+      var stay = st.faces.length > 0, box = $(stay ? "facesErr" : "photoErr");
+      box.textContent = why; box.hidden = false;
+      if (stay) { if (current === "faces") renderFaces(); } else show("photo");
+      return;
+    }
+    if (skipped) { $("facesErr").textContent = "We skipped " + skipped + (skipped === 1 ? " file. " : " files. ") + why; $("facesErr").hidden = false; }
     T.track("photo_upload", { photos: opened, method: method });
     T.track("faces_detected", { faces_found: found, method: method });
     if (current !== "faces") { if (found) RENDER[current] && RENDER[current](); return; }
@@ -164,7 +173,7 @@
   function renderFaces() {
     if (uploading || !$("manual").hidden) return;
     if (!st.faces.length && lastPhoto) return startManual();
-    $("facesFound").hidden = false;
+    $("facesFound").hidden = false; $("facesNext").textContent = "Continue";
     var n = realCount();
     $("facesTitle").textContent = n === 1 ? "We found 1 face" : "We found " + n + " faces";
     $("facesGrid").innerHTML = "";
@@ -202,6 +211,8 @@
       wrap.appendChild(d);
     });
     $("facesNext").disabled = !manualBoxes.length && !active().length;
+    $("facesNext").textContent = $("facesNext").disabled ? "Tap a face first" : "Continue";
+    $("manualUndo").disabled = !manualBoxes.length;
   }
   $("manualSize").oninput = function () { if (manualBoxes.length) { manualBoxes[manualBoxes.length - 1].size = +this.value / 100; drawManual(); } };
   $("manualUndo").onclick = function () { manualBoxes.pop(); drawManual(); };
