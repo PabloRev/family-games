@@ -37,7 +37,7 @@
       var s = one ? f.screen("Now add " + name(1), "We found one face. Add a photo of the other one.") : f.screen("Add a photo of you two", "You become the characters on your cards.");
       s.insertAdjacentHTML("beforeend", (one ? '<div class="two"><figure><img alt="" src="' + one.src + '">' + esc(name(0)) + '</figure><figure class="empty"><i aria-hidden="true">?</i>' + esc(name(1)) + "</figure></div>"
         : '<div class="examples"><figure class="ex good"><div class="ex-img duo"><img src="img/tomas-foto.jpg" alt=""><img src="img/joaquin-foto.jpg" alt=""></div><figcaption>&#10003; Two clear faces</figcaption></figure><figure class="ex bad"><div class="ex-img duo"><img src="img/tomas-foto.jpg" alt=""><img src="img/joaquin-foto.jpg" alt=""></div><figcaption>&#10007; Hard to see</figcaption></figure></div>') +
-        '<p class="err" id="photoErr" role="alert" hidden></p><p class="privacy">' + (one ? "" : "No photo together? Add one of each. ") + 'Your photos stay on your phone while you make your game.</p><label class="consent"><input type="checkbox" id="consent"> <span>We both agree to use our photos for this game.</span></label><input type="file" id="pfiles" accept="image/*" multiple hidden><input type="file" id="pcam" accept="image/*" capture="user" hidden>');
+        '<p class="err" id="photoErr" role="alert" hidden></p><p class="privacy">' + (one ? "" : "No photo together? Add one of each. ") + 'Your photos stay on your phone while you make your game.</p><label class="consent"><input type="checkbox" id="consent"> <span>We both agree to use our photos for this game.</span></label><input type="file" id="pfiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden><input type="file" id="pcam" accept="image/*" capture="user" hidden>');
       var btns = [{ label: "Choose a photo", id: "addPhotos", onclick: function () { $("pfiles").click(); } }, { label: "Take a photo", id: "takePhoto", cls: "alt", onclick: function () { $("pcam").click(); } }];
       if (f.demo) btns.push({ label: "Try with sample photos", id: "useDemo", cls: "ghost", onclick: function () { st.photos = Avatars.PAIR.map(function (src) { return { id: f.uid(), src: src, demo: true }; }); f.save(); f.redraw(); } });
       b = f.footer(s, btns);
@@ -49,9 +49,10 @@
       async function read(files) {
         if (!files.length) return;
         lock(true); $("photoErr").hidden = true;
-        var bad = 0, method = "manual", before = st.photos.length;
+        var bad = 0, gifs = 0, method = "manual", before = st.photos.length;
         for (var i = 0; i < files.length && st.photos.length < 2; i++) {
           var img, r, found;
+          if (await Crops.isGif(files[i])) { gifs++; bad++; continue; }
           try { img = await Faces.loadImage(files[i]); } catch (e) { console.warn("no se pudo abrir la foto"); bad++; continue; }
           r = await Faces.detect(img); method = r.method;
           // Sin detector, cada foto es una persona y se usa el centro.
@@ -66,7 +67,7 @@
         T().track("faces_detected", { faces_found: st.photos.length - before, method: method });
         if (!s.isConnected) return;
         if (st.photos.length > before) return f.redraw();
-        lock(); fail(bad === files.length ? "We can't open this file. Try a JPG or PNG photo." : "We can't find a face there. Try a closer photo, with light on your faces.");
+        lock(); fail(gifs ? Crops.NO_GIF : bad === files.length ? "We can't open this file. Try a JPG or PNG photo." : "We can't find a face there. Try a closer photo, with light on your faces.");
       }
       lock();
     }

@@ -390,15 +390,16 @@
 
   VIEWS.photos = function (cfg) {
     var s = screen(cfg.title, cfg.sub);
-    s.insertAdjacentHTML("beforeend", '<label class="consent"><input type="checkbox" id="consent"> <span>I am 18 or older. Everyone in my photos said yes. For anyone under 18, a parent said yes.</span></label><p class="err" id="photoErr" role="alert" hidden></p><p class="meter-txt" id="pcount"></p><div class="pgrid" id="pgrid"></div><p class="privacy">Your photos stay on your phone while you make your game.</p><input type="file" id="pfiles" accept="image/*" multiple hidden>');
+    s.insertAdjacentHTML("beforeend", '<label class="consent"><input type="checkbox" id="consent"> <span>I am 18 or older. I can use these photos.</span></label><p class="err" id="photoErr" role="alert" hidden></p><p class="meter-txt" id="pcount"></p><div class="pgrid" id="pgrid"></div><p class="privacy">Your photos stay on your phone while you make your game.</p><input type="file" id="pfiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden>');
     var btns = [{ label: "Continue", id: "stepNext", onclick: function () { T.track("photo_upload", { photos: st.photos.length, method: st.photos.some(function (p) { return p.demo; }) ? "demo" : "upload" }); next(); } },
       { label: "Add photos", id: "addPhotos", cls: "alt", onclick: function () { $("pfiles").click(); } }];
     if (DEMO) btns.push({ label: "Try with sample photos", id: "useDemo", cls: "ghost", onclick: function () { st.photos = demoPhotos(Math.min(cfg.max, Math.max(cfg.min, 6))); save(); draw(); } });
     var b = footer(s, btns);
     $("pfiles").onchange = async function () {
-      var files = [].slice.call(this.files).slice(0, cfg.max - st.photos.length), bad = 0;
+      var files = [].slice.call(this.files).slice(0, cfg.max - st.photos.length), bad = 0, gifs = 0;
       b[1].el.disabled = true; b[1].el.textContent = "Adding photos…";
       for (var i = 0; i < files.length; i++) {
+        if (await Crops.isGif(files[i])) { gifs++; continue; }
         var t = await thumb(files[i]);
         if (!t) { bad++; continue; }
         var y = new Date(files[i].lastModified || Date.now()).getFullYear();
@@ -407,8 +408,8 @@
       this.value = ""; save();
       if (!$("pgrid")) return;
       b[1].el.textContent = "Add photos";
-      $("photoErr").textContent = bad === 1 ? "We can't open 1 file. Try a JPG or PNG photo." : "We can't open " + bad + " files. Try JPG or PNG photos.";
-      $("photoErr").hidden = !bad;
+      $("photoErr").textContent = gifs ? Crops.NO_GIF : bad === 1 ? "We can't open 1 file. Try a JPG or PNG photo." : "We can't open " + bad + " files. Try JPG or PNG photos.";
+      $("photoErr").hidden = !bad && !gifs;
       draw();
     };
     $("consent").checked = !!st.consent;
@@ -546,7 +547,7 @@
   // ---------- puzzle: una foto y la cantidad de piezas ----------
   VIEWS.onephoto = function () {
     var s = screen("Pick your best photo", "A big, clear photo with good light.");
-    s.insertAdjacentHTML("beforeend", '<label class="consent"><input type="checkbox" id="consent"> <span>I am 18 or older. Everyone in my photo said yes. For anyone under 18, a parent said yes.</span></label><p class="err" id="photoErr" role="alert" hidden></p><div class="bigphoto" id="bigPhoto"></div><p class="privacy">Your photo stays on your phone while you make your puzzle.</p><input type="file" id="pfiles" accept="image/*" hidden>');
+    s.insertAdjacentHTML("beforeend", '<label class="consent"><input type="checkbox" id="consent"> <span>I am 18 or older. I can use this photo.</span></label><p class="err" id="photoErr" role="alert" hidden></p><div class="bigphoto" id="bigPhoto"></div><p class="privacy">Your photo stays on your phone while you make your puzzle.</p><input type="file" id="pfiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>');
     var btns = [{ label: "Continue", id: "stepNext", onclick: function () { T.track("photo_upload", { photos: 1, method: st.photos[0].demo ? "demo" : "upload" }); next(); } },
       { label: "Add photo", id: "addPhotos", cls: "alt", onclick: function () { $("pfiles").click(); } }];
     if (DEMO) btns.push({ label: "Try with a sample photo", id: "useDemo", cls: "ghost", onclick: function () { set(Object.assign(demoPhotos(1)[0], { w: 4000, h: 3000 })); } });
@@ -555,10 +556,10 @@
     $("pfiles").onchange = async function () {
       var f = this.files[0], info = {}; this.value = ""; if (!f) return;
       b[1].el.disabled = true; b[1].el.textContent = "Opening photo…";
-      var src = await thumb(f, 900, info);
+      var gif = await Crops.isGif(f), src = gif ? null : await thumb(f, 900, info);
       if (!$("bigPhoto")) return;
       var small = src && Math.max(info.w, info.h) < 1800;
-      $("photoErr").textContent = !src ? "We can't open this file. Try a JPG or PNG photo." : "This photo is too small to print well. Pick a bigger one, not a screenshot.";
+      $("photoErr").textContent = gif ? Crops.NO_GIF : !src ? "We can't open this file. Try a JPG or PNG photo." : "This photo is too small to print well. Pick a bigger one, not a screenshot.";
       $("photoErr").hidden = !!src && !small;
       if (src && !small) set({ id: uid(), src: src, w: info.w, h: info.h }); else draw();
     };
@@ -734,7 +735,7 @@
   function backReady() { return !!(st.back.text.trim() || st.back.src); }
   VIEWS.back = function () {
     var s = screen("What's on the back?", "Write a secret message, or add a second photo."), b;
-    s.insertAdjacentHTML("beforeend", '<textarea class="field" id="backText" rows="3" maxlength="90" placeholder="Pack your bags. We are going to the beach!" aria-label="Secret message"></textarea><p class="meter-txt" id="backLeft"></p><div class="bigphoto" id="backPhoto"></div><p class="err" id="photoErr" role="alert" hidden></p><input type="file" id="pfiles" accept="image/*" hidden>');
+    s.insertAdjacentHTML("beforeend", '<textarea class="field" id="backText" rows="3" maxlength="90" placeholder="Pack your bags. We are going to the beach!" aria-label="Secret message"></textarea><p class="meter-txt" id="backLeft"></p><div class="bigphoto" id="backPhoto"></div><p class="err" id="photoErr" role="alert" hidden></p><input type="file" id="pfiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden>');
     var t = $("backText"); t.value = st.back.text;
     t.oninput = function () { st.back.text = t.value.replace(/\n/g, " "); save(); draw(); };
     b = footer(s, [{ label: "Continue", id: "stepNext", onclick: next }, { label: "Use a photo", id: "backAdd", cls: "alt", onclick: function () { if (st.back.src) { st.back.src = ""; save(); draw(); } else $("pfiles").click(); } }]);
@@ -742,9 +743,9 @@
     $("pfiles").onchange = async function () {
       var f = this.files[0], info = {}; this.value = ""; if (!f) return;
       b[1].el.disabled = true; b[1].el.textContent = "Opening photo…";
-      var src = await thumb(f, 900, info); if (!$("backPhoto")) return;
+      var gif = await Crops.isGif(f), src = gif ? null : await thumb(f, 900, info); if (!$("backPhoto")) return;
       var small = src && Math.max(info.w, info.h) < 1800;
-      $("photoErr").textContent = !src ? "We can't open this file. Try a JPG or PNG photo." : "This photo is too small to print well. Pick a bigger one, not a screenshot.";
+      $("photoErr").textContent = gif ? Crops.NO_GIF : !src ? "We can't open this file. Try a JPG or PNG photo." : "This photo is too small to print well. Pick a bigger one, not a screenshot.";
       $("photoErr").hidden = !!src && !small; b[1].el.disabled = false;
       if (src && !small) { st.back = { text: "", src: src }; save(); }
       draw();

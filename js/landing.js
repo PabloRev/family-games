@@ -35,6 +35,13 @@
     land.insertAdjacentHTML("afterbegin", '<a class="promo" href="' + g.url + '"><span><b>Game of the week: 20% off ' + esc(g.name) + "</b></span> <span>" + Price.ends() + "</span></a>");
   }
 
+  // Menú de celular: se cierra al tocar afuera, al elegir un link o con Escape.
+  function menu() {
+    var m = document.querySelector(".nav .menu"); if (!m) return;
+    document.addEventListener("click", function (e) { if (m.open && !e.target.closest(".menu summary")) m.open = false; });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && m.open) { m.open = false; m.querySelector("summary").focus(); } });
+  }
+
   // Link al carrito en la barra de arriba, con la cantidad de juegos.
   function cartLink() {
     var nav = document.querySelector(".nav"), n = Cart.count(); if (!nav) return;
@@ -76,7 +83,7 @@
   function init(o) {
     o = o || {};
     promo();
-    cartLink();
+    cartLink(); menu();
     arts();
     prices(o.game);
     grid(o.game);

@@ -263,7 +263,6 @@ button,input,select{font-family:inherit;color:inherit}
 
 @media(min-width:760px){
   .nav{justify-content:space-between;padding:0 40px}
-  .nav .links{display:flex}
   .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px;padding:40px max(40px,calc(50vw - 540px)) 0}
   .hero-art{padding-bottom:40px}
   .shot img{border-radius:28px 28px 0 0}
@@ -551,3 +550,52 @@ textarea.field{resize:vertical;font-family:inherit}
 .mcoupon{display:grid;gap:14px}.mcoupon li{display:grid;grid-template-columns:78px 1fr;background:#fff;border:2px dashed #a5203f;border-radius:14px;overflow:hidden}
 .mcoupon b{display:grid;place-items:center;background:#a5203f;color:#fff;font-size:17px}.mcoupon p{padding:18px 14px;font-size:19px;font-weight:600;line-height:1.2;text-align:left;overflow-wrap:anywhere;color:var(--ink)}
 .ownlist{display:grid;gap:10px}.ideas{margin-top:22px}.ideas .chip{text-align:left;border-radius:18px}
+
+/* foto para marcar caras a mano: nunca más alta que la pantalla */
+.manual-wrap{width:fit-content;max-width:100%;margin:0 auto}
+.manual-wrap img{width:auto;max-height:52vh}
+.btn.ghost:disabled{background:none;color:#8b817b}
+
+/* pasos en escritorio: título a la izquierda, contenido a la derecha y botones en una fila */
+@media(min-width:900px){
+  .topbar{max-width:none;padding:10px max(24px,calc(50vw - 520px))}
+  .screen:not(.landing){display:block;width:calc(100% - 64px);max-width:1040px;padding:40px 0 130px;min-height:calc(100vh - 66px)}
+  :is(.screen:not(.landing),#facesFound,#manual)>:is(.q,.sub){float:left;clear:left;width:33%}
+  :is(.screen:not(.landing),#facesFound,#manual)>.q{font-size:38px;margin:0 0 12px}
+  .screen>.sub{font-size:18px}
+  .screen:not(.landing)>:not(.q,.sub,.sticky,.center,#facesFound,#manual),#facesFound>:not(.q,.sub),#manual>:not(.q,.sub){margin-left:39%;width:61%}
+  :is(.screen:not(.landing),#manual)>:is(.btn.ghost,.manual-wrap){width:auto;max-width:61%}
+  #manual>.manual-wrap{width:fit-content}
+  .screen>.center .q{font-size:34px}
+  .screen:not(.landing)>.center{padding-top:110px}
+  .screen:not(.landing) .spacer{display:none}
+  .screen .err{margin-top:0}
+  .sticky:not(.landing-sticky){display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;gap:12px;padding:16px max(32px,calc(50vw - 520px))}
+  .sticky:not(.landing-sticky) .btn{width:auto;min-width:230px;margin:0}
+  .sticky:not(.landing-sticky) .btn.ghost{min-width:0;margin-right:auto}
+  .faces-grid,.pgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .picks,.faces-grid.named{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .picks.words{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .screen .names:has(>:nth-child(5)){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bigphoto img{width:auto;max-height:52vh}
+}
+
+/* secciones en la barra: links a la vista en pantalla grande, menú en las chicas */
+.menu{position:absolute;left:10px;top:7px}
+.menu summary{width:44px;height:44px;display:grid;place-items:center;cursor:pointer;list-style:none;border-radius:12px}
+.menu summary::-webkit-details-marker{display:none}
+.menu svg{width:26px;height:26px}
+.nav .links a{display:flex;align-items:center;min-height:44px;white-space:nowrap}
+@media(max-width:999px){
+  .nav{justify-content:center}
+  .nav:has(.menu[open]) .links{display:grid;position:absolute;left:0;right:0;top:58px;gap:0;margin:0;padding:6px 20px 14px;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 14px 24px rgba(70,40,20,.14)}
+  .nav .links a{min-height:52px;font-size:19px;border-bottom:1px solid #eee5df}
+  .nav .links a:last-child{border:0}
+  .nav .cartlink{position:absolute;right:10px;top:7px}
+}
+@media(min-width:1000px){
+  .menu{display:none}
+  .nav .links{display:flex}
+  .nav .links a{border-bottom:3px solid transparent;border-top:3px solid transparent}
+  .nav .links a:hover,body[data-type=family] .links a[data-type=family],body[data-type=couples] .links a[data-type=couples],body[data-type=kids] .links a[data-type=kids],body[data-type=puzzles] .links a[data-type=puzzles]{border-bottom-color:var(--brand)}
+}

@@ -42,5 +42,12 @@
     }).catch(warn);
   }
   sweep();
-  window.Crops = { put: put, get: get };
+  // Un GIF se abre como imagen, pero es chico y animado: no sirve para imprimir ni para encontrar caras.
+  // Se miran los primeros bytes, por si el archivo tiene otro nombre.
+  async function isGif(file) {
+    try { return String.fromCharCode.apply(null, new Uint8Array(await file.slice(0, 4).arrayBuffer())) === "GIF8"; }
+    catch (e) { console.warn("no se pudo leer el archivo", e); return file.type === "image/gif"; }
+  }
+
+  window.Crops = { isGif: isGif, NO_GIF: "GIFs don't work here. Pick a JPG or PNG photo.", put: put, get: get };
 })();
