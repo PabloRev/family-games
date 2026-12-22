@@ -462,6 +462,8 @@ textarea.field{resize:vertical;font-family:inherit}
 :is(.gart,.cpic,.scene.wide) :is(img[src*="producto-couplecards"]){object-position:50% 36%}
 :is(.gart,.cpic,.scene.wide) :is(img[src*="producto-dominoes"],img[src*="producto-snakes"],img[src*="producto-jigsaw"]){object-position:50% 58%}
 :is(.gart,.cpic,.scene.wide) :is(img[src*="producto-gofish"],img[src*="producto-twosided"],img[src*="producto-checkers"]){object-position:50% 70%}
+:is(.gart,.cpic,.packpics,.scene.wide) :is(img[src*="producto-timeline"],img[src*="producto-trivia"]){object-position:50% 54%}
+:is(.gart,.cpic,.packpics,.scene.wide) :is(img[src*="producto-spicy"]){object-position:50% 74%}
 
 /* Muestras (js/muestras.js): cada juego tiene su propia escena */
 .mu{width:100%;max-width:440px;margin:4px auto 26px;text-align:center;container-type:inline-size;font-family:Fredoka,sans-serif}

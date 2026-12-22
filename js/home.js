@@ -10,11 +10,11 @@
     { game: "match", title: "Their first game, full of faces they know", text: "12 family photos. 24 matching cards.", at: 38, alt: "A girl shows her dad a card with a photo of her grandmother" },
     { game: "puzzle", title: "Your best photo, now a puzzle", text: "Pick 24 or 48 big square pieces.", at: 42, alt: "A girl, her grandmother and a man finish a puzzle of their own family photo" },
     { game: "goose", title: "Your funniest stories, on one board", text: "Dad burned the pancakes. Go back 2.", at: 40, alt: "Two men and a girl laugh as they play a board game with their family as 3D characters" },
-    { game: "jealous", title: "How well do you know your partner?", text: "A card game for couples. Ages 18+.", at: 78, img: "producto-jealous", alt: "How Jealous?, cards and box" },
+    { game: "jealous", title: "How well do you know your partner?", text: "A card game for couples. Ages 18+.", at: 65, alt: "A couple laughs as they play with cards that show them as 3D characters" },
   ];
   function build() {
     $("track").insertAdjacentHTML("beforeend", SLIDES.map(function (s) {
-      var g = window.GAMES.byId(s.game), src = "img/" + (s.img || "portada-" + s.game);
+      var g = window.GAMES.byId(s.game), src = "img/portada-" + s.game;
       return '<div class="slide hero" role="group"><div class="hero-copy"><h2>' + esc(s.title) + '</h2><p class="lead">' + esc(s.text) + '</p><a class="btn" href="' + g.url + '">Make it from $' + Price.now(g.id, g.from) + '</a></div><div class="shot"><img loading="lazy" src="' + src + '.jpg" srcset="' + src + '-750.jpg 750w, ' + src + '.jpg 1200w" sizes="(min-width:760px) 540px, 100vw" width="1200" height="1500" style="object-position:50% ' + s.at + '%" alt="' + esc(s.alt) + '"><small>Illustration</small></div></div>';
     }).join(""));
   }
