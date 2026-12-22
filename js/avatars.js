@@ -195,5 +195,6 @@
     return dataUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#ffe3d1"/><text x="100" y="135" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="96" fill="#b8400f">' + c + "</text></svg>");
   }
 
-  window.Avatars = { real: real, badge: badge, make: make, avatarSVG: avatarSVG, avatarUrl: avatarUrl, urlFor: urlFor, groupSVG: groupSVG, dataUrl: dataUrl, demoFaces: demoFaces, FAMILY: FAMILY, randomTraits: randomTraits };
+  var PAIR = ["img/tomas.jpg", "img/invitado-robin.jpg"]; // pareja de muestra: siempre dos adultos
+  window.Avatars = { PAIR: PAIR, real: real, badge: badge, make: make, avatarSVG: avatarSVG, avatarUrl: avatarUrl, urlFor: urlFor, groupSVG: groupSVG, dataUrl: dataUrl, demoFaces: demoFaces, FAMILY: FAMILY, randomTraits: randomTraits };
 })();
