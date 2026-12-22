@@ -383,3 +383,7 @@ button,input,select{font-family:inherit;color:inherit}
 .packprice b{font:700 34px/1 Fredoka,sans-serif;margin-right:8px;vertical-align:-3px}
 .pack .muted{margin-top:14px}
 @media(min-width:760px){.cartlink{position:relative;right:auto;top:auto}.nav .links{margin-left:auto;margin-right:16px}.packpics{grid-template-columns:repeat(4,minmax(0,1fr))}.band .packpics{max-width:900px}}
+.legal{text-align:left}
+.legal h1{margin-bottom:8px}
+.legal h2{font-size:23px;margin-top:32px;margin-bottom:8px}
+.legal p{margin-bottom:12px}

@@ -43,6 +43,9 @@
     }
   })();
 
+  // Ni las pruebas locales ni los recorridos de muestra cuentan como visitas.
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]demo=1/.test(location.search)) C.ga4Id = C.metaPixelId = "";
+
   if (C.ga4Id) {
     var g = document.createElement("script");
     g.async = true;
@@ -50,7 +53,8 @@
     document.head.appendChild(g);
     window.gtag = function () { window.dataLayer.push(arguments); };
     window.gtag("js", new Date());
-    window.gtag("config", C.ga4Id);
+    // Sin publicidad personalizada: por acá pasan familias con chicos.
+    window.gtag("config", C.ga4Id, { allow_google_signals: false, allow_ad_personalization_signals: false });
   }
 
   if (C.metaPixelId) {

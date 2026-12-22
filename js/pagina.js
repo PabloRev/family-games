@@ -108,6 +108,6 @@
     '<div class="band"><h2>' + (p.adult ? "More for couples" : "More games") + '</h2><div class="ggrid" id="gameGrid"></div></div>' +
     '<div class="band faq"><h2>Questions</h2>' + p.faq.concat(usual).map(function (q) { return "<details><summary>" + q[0] + "</summary><p>" + q[1] + "</p></details>"; }).join("") + "</div>" +
     '<div class="closing"><h2>' + (p.adult ? "Ready for date night?" : "Ready for game night?") + '</h2><button class="btn white" type="button" data-start>' + cta + "</button></div>" +
-    '<footer class="foot"><p>Product images are illustrations. The final game may look different.</p><p><a href="index.html">All games</a></p><p>family games is operated by Zerftech LLC, Florida. <span class="proto-flag">Draft.</span></p></footer>' +
+    '<footer class="foot"><p>Product images are illustrations. The final game may look different.</p><p><a href="index.html">All games</a> &middot; <a href="privacy.html">Privacy</a></p><p>family games is operated by Zerftech LLC, Florida. <span class="proto-flag">Draft.</span></p></footer>' +
     '<div class="sticky landing-sticky" id="landingSticky"><button class="btn" type="button" data-start>' + cta + (p.tiers ? ", from" : ",") + ' <span data-price="' + g.from + '"></span></button></div>';
 })();

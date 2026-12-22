@@ -2,7 +2,7 @@
 // Nada de esto es secreto: son IDs y claves públicas. Nunca pongas acá una clave de Stripe (sk_...).
 window.TRACK_CONFIG = {
   metaPixelId: "",          // ID del píxel de Meta
-  ga4Id: "",                // G-XXXXXXX
+  ga4Id: "G-6LVE2ZQHS2",   // Analytics directo, sin Tag Manager. No mide en localhost ni con ?demo=1
   // Guarda en Supabase el mail del paso a paso, 7 días. Vacío = no se guarda.
   leadEndpoint: "https://xdoncgjuiqmuayzpkabv.supabase.co/functions/v1/guardar-mail",
   // Funciones de Supabase que cotizan el envío y abren el pago. Vacío = "Checkout is not open yet".
