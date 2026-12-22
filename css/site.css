@@ -418,6 +418,42 @@ textarea.field{resize:vertical;font-family:inherit}
 .legal ul{margin:0 0 12px;padding-left:22px}
 .legal li{margin-bottom:6px}
 
+/* Juegos de pareja con personajes: quién es quién, preguntas de un toque y la carta impresa */
+.ex{min-width:0}
+.ex-img.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.duo img{min-width:0}
+.ex.bad .duo img:first-child{filter:none}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.two figure{background:#fff;border-radius:20px;padding:8px 8px 12px;box-shadow:0 4px 12px rgba(70,40,20,.12);text-align:center;font:600 20px/1.25 Fredoka,sans-serif;overflow-wrap:anywhere}
+.two img,.two i{display:grid;place-items:center;width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;margin-bottom:8px}
+.two i{background:#f6dccd;color:var(--deep);font:700 44px Fredoka,sans-serif}
+.ask5 .size{gap:14px}
+.ask5 .size span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ask5 .size img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.ask5 .size i{flex:0 0 28px;height:28px;border:2px solid var(--field);border-radius:50%;display:grid;place-items:center;color:#fff;font:800 16px Nunito,sans-serif}
+.ask5.many .size i{border-radius:8px}
+.ask5 .size.on i{background:var(--brand);border-color:var(--brand)}
+.ask5 .size.on i::after{content:"\2713"}
+.print{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:420px;margin:0 auto 26px}
+.scene .print{max-width:240px;margin:0}
+.card.deck:has(.jc){aspect-ratio:auto}
+.jc{position:relative;width:100%;aspect-ratio:825/1125;border-radius:14px;overflow:hidden;background:#ffe3d1;box-shadow:0 4px 14px rgba(70,40,20,.2);container-type:inline-size}
+.jc img,.cards.sample .jc img{position:absolute;top:3%;left:0;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:0}
+.jc.ph img,.cards.sample .jc.ph img{top:0;height:60.5%;aspect-ratio:auto;object-position:50% 45%}
+.jc p{position:absolute;inset:60% 0 0;margin:0;padding:0 11px;padding:0 7cqw;background:var(--ok);color:#fff;font:600 15px/1.18 Fredoka,sans-serif;font-size:9.6cqw;display:grid;place-items:center;text-align:center;text-wrap:balance}
+.duobox{background:var(--brand);color:#fff;border-radius:16px;text-align:center;padding:26px 16px 24px;box-shadow:0 8px 22px rgba(70,40,20,.22);font-family:Fredoka,sans-serif}
+.duobox small{display:block;font-size:19px;font-weight:600}
+.duobox b{display:block;font-size:34px;line-height:1.1;margin:4px 0 16px;overflow-wrap:anywhere}
+.duobox div{display:flex;justify-content:center;gap:14px}
+.duobox img{width:104px;height:104px;border-radius:50%;border:5px solid #fff;object-fit:cover;background:#ffe3d1}
+.nums{display:flex;gap:10px;justify-content:center}
+.nums span{width:64px;aspect-ratio:5/7;border-radius:9px;background:#fff;box-shadow:0 3px 10px rgba(70,40,20,.18);display:grid;place-items:center;font:700 32px Fredoka,sans-serif;color:var(--ok)}
+.nums .b{color:#2457d6}
+.nums+.privacy{text-align:center}
+@media(min-width:900px){.band .print.wide{grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px}}
+/* En esta foto las cartas están más arriba: con el recorte común se cortan las cabezas. */
+.gart img[src*="producto-jealous"],.scene.wide>img[src*="producto-jealous"]{object-position:50% 59%}
+
 /* foto con gente: se ven las caras y las cartas */
 .shot.people img{object-position:50% 32%}
 

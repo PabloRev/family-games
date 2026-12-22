@@ -66,7 +66,7 @@
     ["A big win", "First goal of the season", "Climb up"],
     ["A pet disaster", "The dog ate the homework", "Slide down"],
   ];
-  // {a} y {b} son los nombres; {p}, el lugar de la primera cita.
+  // {a} y {b} son los nombres; {p}, el lugar de la primera cita. En jealous siguen el tema que la deja afuera y si necesita que vivan juntos.
   var CARDS = {
     spicy: [
       ["{a}, say the first thing you noticed about {b}.", "Truth"], ["{b}, kiss {a} somewhere you have not kissed today.", "Dare"],
@@ -77,12 +77,12 @@
       ["{b}, plan a trip for just the two of you.", "Truth"], ["{a}, pick one: a kiss now, or a longer one later.", "Dare"],
     ],
     jealous: [
-      ["{b} likes an old photo of an ex.", ""], ["{a} gets home at 2 am and forgot to text.", ""],
-      ["A coworker saves {b} a seat every single day.", ""], ["{a} laughs a lot with the waiter.", ""],
-      ["{b}'s ex writes: happy birthday.", ""], ["{a} takes a new friend to {p}.", ""],
-      ["{b} turns the phone face down when you walk in.", ""], ["{a} dances with someone else at a wedding.", ""],
-      ["{b} says a movie star is \"just perfect\".", ""], ["{a} still has an old love letter.", ""],
-      ["{b} goes on a work trip with an attractive boss.", ""], ["{a} forgets your anniversary, but not a friend's birthday.", ""],
+      ["{b} likes an old photo of an ex.", "", "ex"], ["{a} gets home at 2 am and forgot to text.", "", "phone", true],
+      ["A coworker saves {b} a seat every single day.", "", "work"], ["{a} laughs a lot with the waiter.", ""],
+      ["{b}'s ex writes: happy birthday.", "", "ex"], ["{a} takes a new friend to {p}.", "", "friends"],
+      ["{b} turns the phone face down when you walk in.", "", "phone"], ["{a} dances with someone else at a wedding.", ""],
+      ["{b} says a movie star is \"just perfect\".", ""], ["{a} still has an old love letter.", "", "ex"],
+      ["{b} goes on a work trip with an attractive boss.", "", "work"], ["{a} forgets your anniversary, but not a friend's birthday.", ""],
     ],
     never: [
       ["Never have I ever read {b}'s messages.", "Hands up"], ["Never have I ever hidden a snack from {a}.", "Hands up"],
@@ -211,6 +211,12 @@
     ],
     jealous: [
       { id: "couple", type: "couple" },
+      { id: "photo", type: "duo" },
+      { id: "years", type: "ask" },
+      { id: "live", type: "ask" },
+      { id: "more", type: "ask" },
+      { id: "tone", type: "ask" },
+      { id: "out", type: "ask" },
       { id: "pick", type: "pick" },
       { id: "email", type: "email" },
       { id: "loading", type: "loading" },
@@ -248,7 +254,7 @@
   // Si ya hay un juego en el carrito, el mail y el apellido vienen puestos.
   function fresh() {
     var l = Cart.last(), mine = window.GAMES.byId(GAME).cat === "couples", same = l && (window.GAMES.byId(window.SKUS[l.sku].game).cat === "couples") === mine;
-    return { id: uid(), family: same && !mine ? l.family : "", photos: [], people: [], answers: {}, places: {}, memories: ["", "", ""], stories: {}, couple: ["", ""], place: "", adults: false, title: "", shout: "", grumpy: "", back: { text: "", src: "" }, pieces: 24, picked: [], sample: null, consent: false, email: l ? l.email : "", line: "", order: null };
+    return { id: uid(), family: same && !mine ? l.family : "", photos: [], people: [], answers: {}, places: {}, memories: ["", "", ""], stories: {}, couple: ["", ""], ask: {}, out: [], place: "", adults: false, title: "", shout: "", grumpy: "", back: { text: "", src: "" }, pieces: 24, picked: [], sample: null, consent: false, email: l ? l.email : "", line: "", order: null };
   }
   var st = Object.assign(fresh(), load());
   function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
@@ -298,6 +304,8 @@
     if (s.type === "teams") return team("red").length > 0 && team("blue").length > 0;
     if (s.type === "stories") return filledStories() >= s.min;
     if (s.type === "couple") return coupleReady();
+    if (s.type === "duo") return Duo.photosReady();
+    if (s.type === "ask") return Duo.answered(s.id);
     if (s.type === "title") return titleReady();
     if (s.type === "grumpy") return !!grumpy();
     if (s.type === "back") return backReady();
@@ -335,6 +343,9 @@
   }
 
   var VIEWS = {};
+  // Pareja con personajes (js/pareja.js): solo en los juegos que cargan ese archivo.
+  var Duo = window.Pareja && Pareja.flow({ st: function () { return st; }, save: save, uid: uid, next: next, screen: screen, footer: footer, demo: DEMO, redraw: function () { go(current, false, true); } });
+  if (Duo) { VIEWS.duo = Duo.people; VIEWS.ask = Duo.ask; }
 
   VIEWS.family = function () {
     var s = screen("What's your family called?", "It goes on the box.");
@@ -764,7 +775,8 @@
     if (GAME === "tictactoe" || GAME === "four" || GAME === "checkers") return st.photos.map(function (p) { return { id: p.id, img: p.src, label: p.team === "blue" ? "Blue team" : "Red team", team: p.team }; });
     if (PUZ) return st.photos.length ? centerPieces().map(function (i) { return { id: "t" + i, img: st.photos[0].src, label: "", piece: i }; }) : [];
     if (TOLD) return STORIES.map(function (x, i) { return { id: "s" + i, text: storyText(i), label: x[2] }; }).filter(function (c) { return c.text; });
-    if (CARDS[GAME]) return CARDS[GAME].map(function (c, i) { return { id: "c" + i, text: fill(c[0]), label: c[1] || "0 to 10" }; });
+    if (CARDS[GAME]) return CARDS[GAME].map(function (c, i) { return { id: "c" + i, text: fill(c[0]), label: c[1] || "0 to 10", out: Duo && !Duo.fits(c[2], c[3]), draw: Duo && function () { return Duo.card(c[0], fill(c[0])); } }; })
+      .filter(function (c) { return !c.out || st.sample && st.sample.ids.indexOf(c.id) >= 0; });
     if (GAME === "timeline") return st.photos.map(function (p) { return { id: p.id, img: p.src, label: p.year || p.decade }; });
     if (GAME === "board") return PLACES.map(function (p, i) { return { id: "p" + i, text: (st.places[i] || "").trim(), label: p }; }).filter(function (c) { return c.text; });
     return QUESTIONS.slice(0, 15).map(function (q, i) { var a = person(st.answers[i]); return { id: "q" + i, text: q, label: a ? a.name : "" }; })
@@ -809,7 +821,7 @@
     var stop = Studio.progress($("loadFill")), ids = picked().map(function (c) { return c.id; });
     Studio.makeSample({
       game: GAME, funnelId: st.id, email: st.email, family: st.family, consent: !!st.consent,
-      items: picked().map(function (c) { return { id: c.id, name: c.label, text: c.text || "", image: function () { return c.img ? fetch(c.img).then(function (r) { return r.blob(); }) : Promise.resolve(null); } }; }),
+      items: Duo ? Duo.items() : picked().map(function (c) { return { id: c.id, name: c.label, text: c.text || "", image: function () { return c.img ? fetch(c.img).then(function (r) { return r.blob(); }) : Promise.resolve(null); } }; }),
     }).then(function (r) {
       stop();
       st.sample = { ids: ids, draft: !!r.draft, src: {} };
@@ -841,13 +853,14 @@
     if (GAME === "puzzle") TOTAL = st.pieces;
     var open = picked(), rest = TOTAL - open.length;
     var s = screen("See " + open.length + " of your " + UNIT, "The other " + rest + " are a surprise in the box.");
-    if (st.sample.draft) s.insertAdjacentHTML("beforeend", '<p class="draftnote">Draft. The final design is not ready yet.</p>');
+    if (st.sample.draft) s.insertAdjacentHTML("beforeend", '<p class="draftnote">Draft. ' + (Duo && !st.photos[0].demo ? "Characters are not ready yet, so you see your photos." : "The final design is not ready yet.") + "</p>");
     if (GAME === "jigsaw") s.insertAdjacentHTML("beforeend", Art.jigsaw(st.photos[0].src, shape(24).cols, shape(24).rows, open.map(function (c) { return c.piece; })) + '<p class="privacy">24 pieces that lock together. Finished size 8.25 x 10.5 inches.</p>');
     else if (PUZ) s.insertAdjacentHTML("beforeend", puzzleHtml(st.pieces, open.map(function (c) { return c.piece; })) + '<p class="privacy">' + st.pieces + " pieces. Finished size " + PIECES[st.pieces].size + "." + (GAME === "twosided" ? " Your secret is on the back." : "") + "</p>");
     else s.insertAdjacentHTML("beforeend", '<div class="cards sample' + (VISUAL ? "" : " words") + '">' + open.map(function (c) {
       if (c.draw) return '<div class="card deck">' + c.draw(st.sample.src[c.id]) + "</div>";
       return '<div class="card' + (c.team ? " " + c.team : "") + '">' + face({ img: st.sample.src[c.id] || c.img, img2: c.img2, text: c.text }) + (c.label ? '<div class="cn">' + esc(c.label) + "</div>" : "") + "</div>";
-    }).join("") + "</div>" + (GAME === "board" ? boardHtml(open) : '<h3 class="rest">' + rest + ' more in the box</h3><div class="cards covered">' + Studio.coveredHtml(["", "", "", "", "", "", "", ""]) + "</div>"));
+    }).join("") + "</div>" + (GAME === "board" ? boardHtml(open) : Duo ? Duo.extras(G.name) : '<h3 class="rest">' + rest + ' more in the box</h3><div class="cards covered">' + Studio.coveredHtml(["", "", "", "", "", "", "", ""]) + "</div>"));
+    if (Duo) Pareja.fit();
     footer(s, [{ label: "Love it, continue", id: "previewNext", onclick: next }]);
     T.track("preview_generated", { faces_total: open.length, game: GAME });
   };
@@ -901,7 +914,7 @@
     if (CAST) { s.insertAdjacentHTML("beforeend", '<p class="lab">Who is who. Tap two faces to swap them.</p>'); castBoard(s); }
     if (GAME === "twosided") { var bk = group("On the back"); if (st.back.src) bk.insertAdjacentHTML("beforeend", '<div class="bigphoto"><img alt="Photo for the back" src="' + st.back.src + '"></div>'); else textRow(bk, "", st.back.text, "Secret message", 90, function (v) { st.back.text = v; check(); }); }
     if (TOLD) { var sg = group("Stories"); STORIES.forEach(function (x, i) { if (storyText(i)) textRow(sg, "", st.stories[i], x[0], 42, function (v) { st.stories[i] = v; check(); }); }); }
-    if (CARDS[GAME]) { var cg = group("On the cards"); st.couple.forEach(function (n, i) { textRow(cg, "", n, i ? "Your partner's name" : "Your name", 16, function (v) { st.couple[i] = v; check(); }); }); if (st.place) textRow(cg, "", st.place, "First date", 28, function (v) { st.place = v; }); }
+    if (CARDS[GAME]) { var cg = group("On the cards"); st.couple.forEach(function (n, i) { textRow(cg, Duo && st.photos[i] ? st.photos[i].src : "", n, i ? "Your partner's name" : "Your name", 16, function (v) { st.couple[i] = v; check(); }); }); if (st.place) textRow(cg, "", st.place, "First date", 28, function (v) { st.place = v; }); }
     if (GAME === "board") {
       var pl = group("On the squares");
       PLACES.forEach(function (label, i) { if ((st.places[i] || "").trim()) textRow(pl, "", st.places[i], label, 24, function (v) { st.places[i] = v; check(); }); });
