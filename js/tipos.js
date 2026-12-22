@@ -12,7 +12,7 @@
       end: "Ready for game night?",
     },
     couples: {
-      tab: "Couples", url: "couples-games.html", photo: "portada-jealous", at: 65, alt: "A couple laughs as they play with cards that show them as 3D characters",
+      tab: "Couples", url: "couples-games.html", photo: "portada-jealous", at: 76, alt: "A couple laughs as they play with cards that show them as 3D characters",
       h1: "A game about the two of you", lead: "Your names, your faces, your secrets.", cta: "See couple games",
       strip: "For adults only", h2: "Games for two", intro: "Sweet, funny or spicy. You choose.",
       steps: [["Pick a game", "Sweet, funny or spicy.", ["How Jealous?", "Love Coupons"]], ["Make it yours", "Add your names or a photo.", ["sam", "alex"]], ["Play together", "We print it and ship it to your door.", ["Made for", "Sam & Alex"]]],

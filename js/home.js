@@ -10,7 +10,7 @@
     { game: "match", title: "Their first game, full of faces they know", text: "12 family photos. 24 matching cards.", at: 64, alt: "A girl turns over a card, finds her own photo and the matching card next to it, while her dad laughs" },
     { game: "puzzle", title: "Your best photo, now a puzzle", text: "Pick 24 or 48 big square pieces.", at: 42, alt: "A girl, her grandmother and a man finish a puzzle of their own family photo" },
     { game: "goose", title: "Your funniest stories, on one board", text: "Dad burned the pancakes. Go back 2.", at: 40, alt: "Two men and a girl laugh as they play a board game with their family as 3D characters" },
-    { game: "jealous", title: "How well do you know your partner?", text: "A card game for couples. Ages 18+.", at: 65, alt: "A couple laughs as they play with cards that show them as 3D characters" },
+    { game: "jealous", title: "How well do you know your partner?", text: "A card game for couples. Ages 18+.", at: 76, alt: "A couple laughs as they play with cards that show them as 3D characters" },
   ];
   function build() {
     $("track").insertAdjacentHTML("beforeend", SLIDES.map(function (s) {
