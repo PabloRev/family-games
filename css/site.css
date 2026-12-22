@@ -16,7 +16,7 @@ button,input,select{font-family:inherit;color:inherit}
 .btn.ghost{min-height:44px;padding:8px 14px;background:none;color:var(--ink);font-size:16px;text-decoration:underline;box-shadow:none}
 .btn.white{background:#fff;color:var(--deep);box-shadow:0 8px 22px rgba(90,30,5,.2)}
 .btn.sm{min-height:44px;padding:8px 20px;font-size:16px;box-shadow:none}
-.link{border:0;background:none;color:var(--deep);font-weight:800;font-size:15px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0;display:block}
+.link{border:0;background:none;color:var(--deep);font-weight:800;font-size:15px;text-decoration:underline;cursor:pointer;min-height:44px;min-width:44px;padding:0;display:block}
 
 /* landing */
 .landing{padding:0}
@@ -223,7 +223,7 @@ button,input,select{font-family:inherit;color:inherit}
 .picks.words{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pick{position:relative;display:flex;flex-direction:column;background:#fff;border:3px solid transparent;border-radius:16px;padding:5px 5px 8px;box-shadow:0 4px 12px rgba(70,40,20,.12);cursor:pointer;font-size:15px;transition:opacity .15s}
 .pick img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
-.pick b{font:600 15px/1.25 Fredoka,sans-serif;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%}
+.pick b{font:600 15px/1.25 Fredoka,sans-serif;margin-top:6px;overflow-wrap:anywhere;width:100%}
 .pick.on{border-color:var(--brand)}
 .pick.on::after{content:"\2713";position:absolute;top:-8px;right:-8px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-weight:800;border:3px solid #fff}
 .pick.dim{opacity:.5}
@@ -235,7 +235,7 @@ button,input,select{font-family:inherit;color:inherit}
 .cards.sample{grid-template-columns:1fr 1fr;gap:14px}
 .card{background:#fff;border-radius:11px;padding:5px 5px 6px;box-shadow:0 4px 12px rgba(70,40,20,.12);text-align:center}
 .card img,.card i,.card .txt{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
-.words .pick b,.cards.words .cn{white-space:normal}
+.cards.words .cn{white-space:normal}
 .cards.words .cn{font-size:16px}
 .cards.words .txt{aspect-ratio:1.25;font-size:19px}
 .card i{display:grid;place-items:center;background:#f6dccd;color:var(--deep);font:700 26px Fredoka,sans-serif}
@@ -254,7 +254,7 @@ button,input,select{font-family:inherit;color:inherit}
 .summary .total{font-size:20px;font-weight:800}
 .board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:4px;aspect-ratio:1;background:#fff;border-radius:18px;padding:7px;box-shadow:0 6px 20px rgba(70,40,20,.14);margin-top:22px}
 .sq{background:var(--c);border-radius:7px;display:grid;place-items:center;padding:1px;overflow:hidden}
-.sq span{font-size:9px;line-height:1.05;font-weight:800;color:#fff;text-align:center;overflow-wrap:anywhere}
+.sq span{font-size:clamp(10px,3.1vw,12px);line-height:1.05;font-weight:800;color:#fff;text-align:center;overflow-wrap:anywhere}
 .sq.off{background:#f6dccd}
 .sq.off span{color:var(--deep);font:700 18px Fredoka,sans-serif}
 .bcenter{grid-area:2/2/7/7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--cream);border-radius:12px;padding:8px}
@@ -302,8 +302,8 @@ button,input,select{font-family:inherit;color:inherit}
 
 /* categorías */
 .catnav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:34px}
-.catnav .chip{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
-.shelf{scroll-margin-top:74px;margin-bottom:44px;text-align:left}
+#games:focus,#how:focus{outline:none}
+.shelf{margin-bottom:44px;text-align:left}
 .shelf:last-child{margin-bottom:0}
 .shelf h3{font-size:27px}
 .shelf>p{color:var(--soft);margin:4px 0 16px}

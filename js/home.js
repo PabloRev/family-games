@@ -50,7 +50,16 @@
     $("shelves").innerHTML = window.CATEGORIES.map(function (c) {
       return '<section class="shelf" id="' + c.id + '"><h3>' + esc(c.name) + "</h3><p>" + esc(c.line) + '</p><div class="ggrid">' + window.GAMES.filter(function (g) { return g.cat === c.id; }).map(Landing.gameCard).join("") + "</div></section>";
     }).join("");
-    $("catNav").innerHTML = window.CATEGORIES.map(function (c) { return '<a class="chip" href="#' + c.id + '">' + esc(c.name) + "</a>"; }).join("");
+    $("catNav").innerHTML = [{ id: "all", name: "All" }].concat(window.CATEGORIES).map(function (c) { return '<button type="button" class="chip" data-cat="' + c.id + '">' + esc(c.name) + "</button>"; }).join("");
+    all("[data-cat]").forEach(function (b) { b.onclick = function () { filter(b.getAttribute("data-cat")); $("catMsg").textContent = all(".shelf:not([hidden]) .gcard").length + " games"; }; });
+    filter((history.state || {}).cat || "all");
+  }
+
+  // Muestra una categoría sin mover la página. Queda en el historial: al volver de un juego, el filtro sigue puesto.
+  function filter(cat) {
+    all("[data-cat]").forEach(function (b) { var on = b.getAttribute("data-cat") === cat; b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); });
+    all(".shelf").forEach(function (s) { s.hidden = cat !== "all" && s.id !== cat; });
+    history.replaceState({ cat: cat }, "");
   }
 
   function pack() {
@@ -64,7 +73,13 @@
   }
 
   build(); shelves(); pack(); Landing.init({ game: null }); carousel();
-  if (location.hash && $(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView();
+
+  // Solo baja hasta los juegos si se llega desde otra página de la tienda. El # se borra para que la próxima visita abra arriba.
+  var goTo = location.hash.slice(1), inside = document.referrer.indexOf(location.origin + "/") === 0;
+  if (goTo) {
+    history.replaceState(history.state, "", location.pathname + location.search);
+    if (inside && $(goTo)) $(goTo).scrollIntoView(); else window.addEventListener("load", function () { window.scrollTo(0, 0); });
+  }
 
   function item(g, i) { return { item_id: g.sku, item_name: g.name, price: Price.now(g.id, g.from), index: i, item_list_name: "Our games" }; }
   T.track("view_item_list", { item_list_name: "Our games", items: window.GAMES.map(item) });

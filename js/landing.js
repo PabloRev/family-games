@@ -63,8 +63,13 @@
   function sticky() {
     var bar = $("landingSticky"), cta = $("ctaStart"), land = $("s-landing");
     if (!bar || !cta || !("IntersectionObserver" in window)) return;
-    var obs = new IntersectionObserver(function (en) { bar.classList.toggle("on", !en[0].isIntersecting && en[0].boundingClientRect.top < 0 && (!land || !land.hidden)); });
-    obs.observe(cta);
+    // En la portada, la barra se esconde mientras se ve la lista: ahí ya está cada botón y la barra taparía los juegos.
+    var games = $("games"), past = false, list = false;
+    var obs = new IntersectionObserver(function (en) {
+      en.forEach(function (x) { if (x.target === cta) past = !x.isIntersecting && x.boundingClientRect.top < 0; else list = x.isIntersecting; });
+      bar.classList.toggle("on", past && !list && (!land || !land.hidden));
+    });
+    obs.observe(cta); if (games) obs.observe(games);
   }
 
   function init(o) {
@@ -77,6 +82,14 @@
     sticky();
     if (o.onStart) all("[data-start]").concat($("ctaStart") ? [$("ctaStart")] : []).forEach(function (b) { b.onclick = o.onStart; });
   }
+
+  // "Games" y "How it works" bajan dentro de la página sin dejar el # en la dirección.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
+    var t = /^#(games|how)$/.test(a.hash) && a.pathname.replace(/index\.html$/, "") === location.pathname.replace(/index\.html$/, "") && $(a.hash.slice(1)); if (!t) return;
+    e.preventDefault(); t.tabIndex = -1; t.focus({ preventScroll: true });
+    t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
 
   window.addEventListener("pageshow", function (e) { if (e.persisted) cartLink(); });
   window.Landing = { init: init, cartLink: cartLink, gameCard: gameCard, picture: picture, hasPhoto: hasPhoto, esc: esc };
