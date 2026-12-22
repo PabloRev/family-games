@@ -28,7 +28,7 @@
       steps: [["Add one photo", "Big, clear, with good light.", "photo"], ["Pick 24 or 48 pieces", "Easy or not so easy.", "sizes"], ["Build it together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Mix the pieces"], ["grid", "Put them side by side"], ["heart", "See your family again"]],
       box: ["24 or 48 thick square pieces, 2 inches each", "Finished size: 12 by 8 or 16 by 12 inches", "Box with your family name"], second: "Second copy for the grandparents",
-      tiers: [["24 pieces", 45, "Ages 4+"], ["48 pieces", 59, "Ages 6+"]],
+      tiers: [["24 pieces", 49, "Ages 4+"], ["48 pieces", 59, "Ages 6+"]],
       faq: [["Do the pieces lock together?", "No. They are square, with straight edges, and lie side by side."], ["What photo works best?", "The original from your phone, not a screenshot. Leave some space around the faces."]],
     },
     goose: {
@@ -235,7 +235,7 @@
     '<div class="hero"><div class="hero-copy"><h1>' + p.h1[0] + ' <span class="u">' + p.h1[1] + '<svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6C25 1 70 1 99 5 70 4 30 5 1 8z" fill="#d94e18"/></svg></span></h1><p class="lead">' + p.lead + '</p><button class="btn" id="ctaStart" type="button">' + cta + '</button></div><div class="hero-art" data-art="' + id + '"></div></div>' +
     '<p class="strip">' + (p.adult ? "For adults only, 18+" : "See a sample before you pay") + "</p>" +
     '<div class="band mint" id="how"><h2>Just 3 simple steps</h2><p class="intro">About 5 minutes on your phone</p><ol class="steps">' + p.steps.map(function (s, i) { var sc = SCENE[s[2]](); return '<li class="step"><div class="' + sc[0] + '" aria-hidden="true">' + sc[1] + '</div><div class="top"><span class="n">' + (i + 1) + "</span><b>" + s[0] + "</b></div><p>" + s[1] + "</p></li>"; }).join("") + "</ol></div>" +
-    (g.cat === "puzzles" ? "" : '<div class="band cream"><h2>See a sample first</h2><p class="intro">See 4 before you pay. The rest is a surprise in the box.</p>' + (id === "jealous" ? '<div class="print wide" aria-hidden="true">' + duoCards().join("") : '<div class="cards8" aria-hidden="true">' + sample().join("")) + "</div>" + start(cta) + "</div>") +
+    (g.cat === "puzzles" ? "" : '<div class="band cream"><h2>See a sample first</h2><p class="intro">See 4 before you pay. The rest is a surprise in the box.</p>' + (id === "jealous" ? '<div class="print wide" aria-hidden="true">' + duoCards().join("") + "</div>" : '<div data-sample="' + id + '" aria-hidden="true"></div>') + start(cta) + "</div>") +
     '<div class="band"><h2>How you play</h2><div class="play">' + p.play.map(function (x) { return "<div><span>" + icon(x[0]) + "</span><b>" + x[1] + "</b></div>"; }).join("") + '</div><p class="muted center-t">' + g.players + " &middot; " + g.age.toLowerCase() + " &middot; " + g.time.replace("min", "minutes") + "</p></div>" +
     '<div class="band peach"><h2>What\'s in the box</h2><ul class="inbox">' + p.box.map(function (b) { return "<li>" + b + "</li>"; }).join("") + "</ul>" + buy + "</div>" +
     '<div class="band"><h2>' + (couple ? "More for couples" : "More games") + '</h2><div class="ggrid" id="gameGrid"></div></div>' +

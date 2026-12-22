@@ -47,7 +47,7 @@
   <div class="band cream">
     <h2>See a sample first</h2>
     <p class="intro">Pick 4 faces and meet them before you pay. The rest is a surprise in the box.</p>
-    <div class="cards8" aria-hidden="true"><div class="c"><img src="img/marta.jpg" alt="" loading="lazy">Grandma</div><div class="c"><img src="img/tomas.jpg" alt="" loading="lazy">Dad</div><div class="c"><img src="img/lu.jpg" alt="" loading="lazy">Lucy</div><div class="c"><img src="img/joaquin.jpg" alt="" loading="lazy">Jay</div><div class="c off"><i>?</i>Mom</div><div class="c off"><i>?</i>Grandpa</div><div class="c off"><i>?</i>Leo</div><div class="c off"><i>?</i>Aunt Jo</div></div>
+    <div data-sample="whos-who" aria-hidden="true"></div>
     <button class="btn" type="button" data-start>Create my game</button>
   </div>
   <div class="band">
@@ -59,8 +59,8 @@
     <h2>What's in the box</h2>
     <ul class="inbox"><li>12, 16 or 24 character cards with your family</li><li>Card stands for two players</li><li>Secret-pick deck</li><li>Box with your family name</li></ul>
     <div class="tiers">
-      <div class="tier"><b>12 faces</b><span class="amt" data-price="76">$76</span><small>Small families</small></div>
-      <div class="tier pop"><b>16 faces</b><span class="amt" data-price="87">$87</span><small>Grandparents to grandkids</small></div>
+      <div class="tier"><b>12 faces</b><span class="amt" data-price="79">$79</span><small>Small families</small></div>
+      <div class="tier pop"><b>16 faces</b><span class="amt" data-price="89">$89</span><small>Grandparents to grandkids</small></div>
       <div class="tier"><b>24 faces</b><span class="amt" data-price="109">$109</span><small>Reunions</small></div>
     </div>
     <p class="center-t"><span class="sale-note" data-sale hidden></span></p>
@@ -79,7 +79,7 @@
     <button class="btn white" type="button" data-start>Create my game</button>
   </div>
   <footer class="foot"><p>Product images are illustrations. The people shown are not real.</p><p><a href="index.html">All games</a> &middot; <a href="whos-who.html">Who's Who</a> &middot; <a href="timeline.html">Timeline</a> &middot; <a href="trivia.html">Trivia</a> &middot; <a href="board-game.html">Board game</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></p></footer>
-  <div class="sticky landing-sticky" id="landingSticky"><button class="btn" type="button" data-start>Create my game, from <span data-price="76">&nbsp;$76</span></button></div>
+  <div class="sticky landing-sticky" id="landingSticky"><button class="btn" type="button" data-start>Create my game, from <span data-price="79">&nbsp;$79</span></button></div>
 </section>
 
 <!-- 1. NOMBRE -->
@@ -197,7 +197,7 @@
   <h2 class="q" id="previewTitle">Meet 4 of your characters</h2>
   <p class="sub" id="previewSub"></p>
   <p class="draftnote" id="previewNote">Draft: characters are not connected yet. These are your photos.</p>
-  <div class="cards sample" id="sampleCards"></div>
+  <div id="sampleCards"></div>
   <h3 class="rest" id="restTitle"></h3>
   <div class="cards covered" id="coveredCards"></div>
   <div class="spacer"></div>
@@ -229,6 +229,7 @@
 <script src="js/fotos.js"></script>
 <script src="js/naipes.js"></script>
 <script src="js/art.js"></script>
+<script src="js/muestras.js"></script>
 <script src="js/landing.js"></script>
 <script src="js/faces.js"></script>
 <script src="js/studio.js"></script>

@@ -367,9 +367,7 @@
     $("previewSub").textContent = "Your game has " + st.size + ".";
     $("previewNote").hidden = !st.sample.draft;
     $("previewNote").textContent = open.some(function (f) { return f.demo; }) ? "Draft. This is a sample family." : "Draft. Characters are not ready yet, so you see your photos.";
-    $("sampleCards").innerHTML = open.map(function (f) {
-      return '<div class="card"><img alt="" src="' + esc(st.sample.src[f.id] || f.src) + '"><div class="cn">' + esc(f.name || "No name yet") + "</div></div>";
-    }).join("");
+    $("sampleCards").innerHTML = Muestra.html("whos-who", { open: open.map(function (f) { return { img: st.sample.src[f.id] || f.src, label: f.name || "No name yet" }; }) });
     $("restTitle").textContent = "The other " + rest.length + " are a surprise in the box";
     $("coveredCards").innerHTML = Studio.coveredHtml(rest.map(function (f) { return f.name || ""; }));
     T.track("preview_generated", { faces_total: open.length, faces: st.size });

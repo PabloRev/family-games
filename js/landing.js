@@ -56,6 +56,7 @@
       el.innerHTML = picture(id, true) + (hasPhoto(id) ? "<small>Illustration</small>" : "");
       if (hasPhoto(id)) el.className = "shot";
     });
+    all("[data-sample]").forEach(function (el) { var id = el.getAttribute("data-sample"); el.innerHTML = Muestra.html(id, Muestra.demo(id)); });
     all("[data-av]").forEach(function (el) { el.innerHTML = Avatars.real(+el.getAttribute("data-av")); });
     all("[data-group]").forEach(function (el) { el.innerHTML = Avatars.real(+el.getAttribute("data-group"), true); });
   }
