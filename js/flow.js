@@ -595,7 +595,7 @@
     s.insertAdjacentHTML("beforeend", '<div id="puzShape"></div>');
     Object.keys(PIECES).forEach(function (n) {
       var c = PIECES[n], el = document.createElement("button"); el.type = "button"; el.className = "size";
-      el.innerHTML = "<span>" + n + " pieces<small>" + c.tip + ". " + c.size + "</small></span><b>" + money(Price.now(GAME, c.price)) + "</b>";
+      el.innerHTML = "<span>" + n + " pieces<small>" + c.tip + ". " + c.size + "</small></span><b>" + money(Price.now(GAME, window.SKUS["puzzle-" + n].price)) + "</b>";
       el.onclick = function () { if (st.pieces !== +n) { st.pieces = +n; st.sample = null; save(); } mark(); };
       el._n = +n; list.appendChild(el);
     });

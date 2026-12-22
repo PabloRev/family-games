@@ -2,10 +2,10 @@
 // "from" es el precio normal en dólares. La oferta de la semana y la segunda copia se calculan en js/precios.js.
 (function () {
   window.CATEGORIES = [
-    { id: "family", name: "Family games", line: "For the whole table" },
-    { id: "kids", name: "For kids", line: "Short games for small hands" },
-    { id: "puzzles", name: "Photo puzzles", line: "Your photo, in pieces" },
-    { id: "couples", name: "For couples", line: "For two adults" },
+    { id: "family", name: "Family games", url: "family-games.html", more: "All about family games", line: "For the whole table" },
+    { id: "kids", name: "For kids", url: "kids-games.html", more: "All about kids games", line: "Short games for small hands" },
+    { id: "puzzles", name: "Photo puzzles", url: "photo-puzzles.html", more: "All about photo puzzles", line: "Your photo, in pieces" },
+    { id: "couples", name: "For couples", url: "couples-games.html", more: "All about couples games", line: "For two adults" },
   ];
   window.GAMES = [
     { id: "whos-who", cat: "family", url: "whos-who.html", name: "Who's Who", line: "Guess the family member. Every face is someone you love.", players: "2 players", age: "Ages 5+", time: "10 min", from: 79, sku: "juego-12" },

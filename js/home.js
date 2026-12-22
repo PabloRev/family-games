@@ -49,7 +49,7 @@
 
   function shelves() {
     $("shelves").innerHTML = window.CATEGORIES.map(function (c) {
-      return '<section class="shelf" id="' + c.id + '"><h3>' + esc(c.name) + "</h3><p>" + esc(c.line) + '</p><div class="ggrid">' + window.GAMES.filter(function (g) { return g.cat === c.id; }).map(Landing.gameCard).join("") + '</div><button type="button" class="btn alt" data-all="' + c.id + '" hidden></button></section>';
+      return '<section class="shelf" id="' + c.id + '"><h3>' + esc(c.name) + "</h3><p>" + esc(c.line) + '</p><a class="typelink" data-type="' + c.id + '" href="' + c.url + '"><i></i>' + esc(c.more) + '</a><div class="ggrid">' + window.GAMES.filter(function (g) { return g.cat === c.id; }).map(Landing.gameCard).join("") + '</div><button type="button" class="btn alt" data-all="' + c.id + '" hidden></button></section>';
     }).join("");
     $("catNav").innerHTML = [{ id: "all", name: "All" }].concat(window.CATEGORIES).map(function (c) { return '<button type="button" class="chip" data-cat="' + c.id + '">' + esc(c.name) + "</button>"; }).join("");
     all("[data-cat]").forEach(function (b) { b.onclick = function () { filter(b.getAttribute("data-cat")); $("catMsg").textContent = all(b.getAttribute("data-cat") === "all" ? ".gcard" : ".shelf:not([hidden]) .gcard").length + " games"; }; });
