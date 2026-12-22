@@ -548,7 +548,7 @@
 
   function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "").trim()); }
   VIEWS.email = function () {
-    var s = screen("What's your email?", "We use it for your order.");
+    var s = screen("What's your email?", "We use it for your order and may email you about this game. If you don't buy, we delete it after 7 days.");
     s.insertAdjacentHTML("beforeend", '<input class="field" id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-label="Email"><p class="err" id="emailErr" role="alert" hidden>Check the email address.</p>');
     var inp = $("email"); inp.value = st.email;
     var b = footer(s, [{ label: "Show my sample", id: "emailNext", onclick: async function () {
@@ -558,7 +558,7 @@
         st.lead = st.email; save();
         var em = await T.sha256(st.email.toLowerCase());
         T.track("generate_lead", { currency: "USD", value: price(), game: GAME }, { emHash: em });
-        sendLead({ email: st.email, family: st.family, game: GAME, funnel_id: st.id });
+        sendLead({ email: st.email, juego: GAME, recorrido: st.id });
       }
       if (st.sample) go("preview"); else next();
     } }]);

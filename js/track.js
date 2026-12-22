@@ -148,19 +148,19 @@
     return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
 
-  // Mail del paso a paso. Con servidor va a /api/lead. En sitio estático va a C.leadEndpoint
-  // (un formulario que acepte POST, por ejemplo Formspree o un Google Apps Script). Sin endpoint no se guarda.
-  window.sendLead = function (d) {
-    try {
-      if (C.leadEndpoint) {
-        if (!/^https:\/\//.test(C.leadEndpoint)) return;
-        var fd = new FormData();
-        Object.keys(d).forEach(function (k) { if (d[k] != null) fd.append(k, d[k]); });
-        fetch(C.leadEndpoint, { method: "POST", body: fd, mode: "no-cors", keepalive: true }).catch(function () {});
-      } else if (!C.staticSite) {
-        fetch("/api/lead", { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify(d) }).catch(function () {});
-      }
-    } catch (e) {}
+  // Mail del paso a paso. Va a C.leadEndpoint (función guardar-mail). Sin endpoint o con datos de muestra no se guarda.
+  // Si falla no frena el juego: reintenta una vez y lo anota en la consola.
+  window.sendLead = async function (d) {
+    if (!C.leadEndpoint || /[?&]demo=1/.test(location.search)) return;
+    for (var i = 0; i < 2; i++) {
+      if (i) await new Promise(function (r) { setTimeout(r, 2000); });
+      try {
+        var r = await fetch(C.leadEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify(d) });
+        if (r.ok) return;
+        console.warn("Email not saved:", r.status);
+        if (r.status < 500) return;
+      } catch (e) { console.warn("Email not saved:", e.message); }
+    }
   };
 
   window.Track = { track: track, purchase: purchase, sha256: sha256, cookie: cookie, config: C };

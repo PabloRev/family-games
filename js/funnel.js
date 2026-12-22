@@ -328,7 +328,7 @@
       st.lead = st.email; save();
       var em = await T.sha256(st.email.toLowerCase());
       T.track("generate_lead", { currency: "USD", value: PRICES[st.size], faces: st.size }, { emHash: em });
-      sendLead({ email: st.email, family: st.family, game: "whos-who", faces: st.size, funnel_id: st.id });
+      sendLead({ email: st.email, juego: "whos-who", recorrido: st.id });
     }
     show(st.sample ? "preview" : "loading");
   };
