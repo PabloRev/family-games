@@ -337,6 +337,27 @@ button,input,select{font-family:inherit;color:inherit}
 .puz{display:grid;gap:3px;margin:20px 0 14px;max-height:62vh;max-width:100%}
 .puz i{background-image:var(--img);display:grid;place-items:center;border-radius:4px;background-repeat:no-repeat;box-shadow:0 1px 3px rgba(70,40,20,.25);font:700 17px Fredoka,sans-serif;color:var(--deep)}
 .puz i.off{background:#f6dccd none}
+.naipe,.jig{display:block;width:100%;height:auto}
+.c:has(.naipe),.card.deck{background:none!important;box-shadow:none!important;padding:0!important}
+.c .naipe,.card.deck .naipe{filter:drop-shadow(0 4px 8px rgba(70,40,20,.16))}
+[data-game=cards] .off i,[data-game=poker] .off i,[data-game=crazy] .off i,[data-game=couplecards] .off i{aspect-ratio:3/4}
+.jig{border-radius:14px;margin:20px 0 14px}.scene .jig{margin:0}
+.dom{display:grid!important;grid-template-columns:1fr 1fr;gap:3px;background:#fff;align-items:center}
+.dom img{aspect-ratio:1!important;border-radius:50%!important}
+.c>.dom,.pick .dom,.card .dom{aspect-ratio:2;border-radius:8px;overflow:visible!important}
+[data-game=dominoes] .off i{aspect-ratio:2}
+.suitrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%}
+.suitrow span{display:grid;justify-items:center;gap:8px}.suitrow img{width:100%;border-radius:50%;border:3px solid #fff}.scene .suitrow svg{width:26px}
+.cast{display:grid;gap:10px}
+.castrow{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:18px;padding:10px 12px}
+.castname{flex:1;min-width:0;display:grid;gap:4px;font:600 17px/1.2 Fredoka,sans-serif}.castname b{font-weight:600}
+.castname span{display:flex;gap:5px}.castname svg,.castname i{width:28px;height:28px;border-radius:50%}
+.castrow button{border:3px solid transparent;border-radius:16px;background:none;padding:4px;width:84px;cursor:pointer;display:grid;justify-items:center;gap:3px;color:var(--ink)}
+.castrow button[aria-pressed=true]{border-color:var(--brand);background:#fff}
+.castrow img{width:60px;height:60px;border-radius:50%;object-fit:cover}.castrow small{font-size:13px;font-weight:800;line-height:1.2}
+#gameTitle+.lab{display:block;margin-top:22px}
+textarea.field{resize:vertical;font-family:inherit}
+.shelf .btn.alt{margin-top:18px;width:100%}
 @media(max-width:380px){.slide h2,.hero h1{font-size:31px}}
 
 /* carrito */
@@ -399,3 +420,9 @@ button,input,select{font-family:inherit;color:inherit}
 
 /* foto con gente: se ven las caras y las cartas */
 .shot.people img{object-position:50% 32%}
+
+/* En las fotos nuevas las cartas están más arriba: así entran con su caja. */
+:is(.gart,.cpic,.scene.wide) :is(img[src*="producto-cards"],img[src*="producto-crazy"],img[src*="producto-poker"],img[src*="producto-bingo"],img[src*="producto-charades"],img[src*="producto-oldmaid"],img[src*="producto-never"],img[src*="producto-knowme"],img[src*="producto-coupons"]){object-position:50% 44%}
+:is(.gart,.cpic,.scene.wide) :is(img[src*="producto-couplecards"]){object-position:50% 36%}
+:is(.gart,.cpic,.scene.wide) :is(img[src*="producto-dominoes"],img[src*="producto-snakes"],img[src*="producto-jigsaw"]){object-position:50% 58%}
+:is(.gart,.cpic,.scene.wide) :is(img[src*="producto-gofish"],img[src*="producto-twosided"],img[src*="producto-checkers"]){object-position:50% 70%}

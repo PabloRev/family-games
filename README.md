@@ -1,11 +1,11 @@
 # Tienda de juegos familiares (GitHub Pages)
 
-Sitio estático: tienda principal y 12 juegos en 4 categorías, con paso a paso y medición.
+Sitio estático: tienda principal y 28 juegos en 4 categorías, con paso a paso y medición.
 
 - `js/games.js`: catálogo y precios normales. `js/precios.js`: oferta de la semana, con fechas, y descuento por cantidad (20, 30 y 40%).
 - `cart.html`, `js/carrito.js`, `js/pagina-carrito.js`: carrito. Dura 7 días en el teléfono y admite 10 juegos.
 - `js/pay.js`: pide el envío y la página de pago al servidor.
-- `js/pagina.js`: textos de las páginas de los 8 juegos nuevos. `js/flow.js`: pasos de todos menos Who's Who.
+- `js/pagina.js`: textos de las páginas de 24 juegos. `js/naipes.js`: dibujo de las cartas con caras (mazo de póker y Crazy Family). `js/flow.js`: pasos de todos menos Who's Who.
 - `js/fotos.js`: fotos de producto que existen. Lo escribe `npm run productos`; no se edita a mano.
 - Con `?demo=1&day=2027-01-05` se ve la tienda en otra fecha.
 Se edita a mano. El generador viejo (`tools/build_pages.sh`) no se usa más: pisaría estos cambios.

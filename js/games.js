@@ -20,6 +20,22 @@
     { id: "puzzle", cat: "puzzles", url: "photo-puzzle.html", name: "Family Photo Puzzle", line: "One family photo in 24 or 48 big square pieces.", players: "1 or more players", age: "Ages 4+", time: "20 min", from: 45, sku: "puzzle-24", tag: "New" },
     { id: "spicy", cat: "couples", url: "date-night.html", name: "Spicy Date Night", line: "54 truths and dares with your two names on them.", players: "2 players", age: "Ages 18+", time: "30 min", from: 49, sku: "spicy-54", tag: "18+" },
     { id: "jealous", cat: "couples", url: "how-jealous.html", name: "How Jealous Would You Get?", line: "Rate it from 0 to 10. Then guess your partner's number.", players: "2 players", age: "Ages 18+", time: "30 min", from: 49, sku: "jealous-54", tag: "18+" },
+    { id: "cards", cat: "family", url: "playing-cards.html", name: "Family Playing Cards", line: "A real 52-card deck. Each suit is someone you love.", players: "1 or more players", age: "Ages 6+", time: "15 min", from: 49, sku: "cards-54", tag: "New" },
+    { id: "poker", cat: "family", url: "poker-night.html", name: "Family Poker Night", line: "Your family deck, 100 chips and a one-page rule sheet.", players: "2 to 6 players", age: "Ages 10+", time: "45 min", from: 99, sku: "poker-100", tag: "New" },
+    { id: "crazy", cat: "family", url: "crazy-family.html", name: "Crazy Family", line: "Match the color or the number. You pick the name and the shout.", players: "2 to 8 players", age: "Ages 6+", time: "20 min", from: 59, sku: "crazy-108", tag: "New" },
+    { id: "bingo", cat: "family", url: "bingo.html", name: "Family Bingo", line: "Call a card, find the face. Five in a row wins.", players: "2 to 6 players", age: "Ages 4+", time: "20 min", from: 69, sku: "bingo-6", tag: "New" },
+    { id: "checkers", cat: "family", url: "checkers.html", name: "Family Checkers", line: "Classic checkers, with a face on every piece.", players: "2 players", age: "Ages 6+", time: "20 min", from: 59, sku: "checkers-24", tag: "New" },
+    { id: "charades", cat: "family", url: "charades.html", name: "Family Charades", line: "Act out Dad looking for his keys. No words allowed.", players: "4 or more players", age: "Ages 6+", time: "30 min", from: 49, sku: "charades-54", tag: "New" },
+    { id: "oldmaid", cat: "kids", url: "old-maid.html", name: "Family Old Maid", line: "Make pairs. Don't get stuck with the grumpy one.", players: "2 to 6 players", age: "Ages 4+", time: "10 min", from: 39, sku: "oldmaid-35", tag: "New" },
+    { id: "gofish", cat: "kids", url: "go-fish.html", name: "Family Go Fish", line: "Ask for a face. Collect all 4.", players: "2 to 5 players", age: "Ages 4+", time: "15 min", from: 39, sku: "gofish-36", tag: "New" },
+    { id: "dominoes", cat: "kids", url: "dominoes.html", name: "Family Dominoes", line: "Seven faces instead of dots. Match them end to end.", players: "2 to 4 players", age: "Ages 4+", time: "15 min", from: 49, sku: "dominoes-28", tag: "New" },
+    { id: "snakes", cat: "kids", url: "snakes-and-ladders.html", name: "Family Snakes and Ladders", line: "Proud moments go up. Naughty ones slide down.", players: "2 to 4 players", age: "Ages 4+", time: "25 min", from: 79, sku: "snakes-100", tag: "New" },
+    { id: "jigsaw", cat: "puzzles", url: "jigsaw-puzzle.html", name: "Family Jigsaw Puzzle", line: "One photo in 24 classic pieces that lock together.", players: "1 or more players", age: "Ages 4+", time: "20 min", from: 45, sku: "jigsaw-24", tag: "New" },
+    { id: "twosided", cat: "puzzles", url: "two-sided-puzzle.html", name: "Secret Message Puzzle", line: "Your photo on the front. A secret message on the back.", players: "1 or more players", age: "Ages 4+", time: "25 min", from: 49, sku: "twosided-24", tag: "New" },
+    { id: "couplecards", cat: "couples", url: "couple-playing-cards.html", name: "Couple's Playing Cards", line: "One of you is hearts and diamonds. The other is spades and clubs.", players: "2 players", age: "Adults", time: "15 min", from: 49, sku: "couplecards-54", tag: "New" },
+    { id: "never", cat: "couples", url: "never-have-i-ever.html", name: "Never Have I Ever, Us", line: "54 confessions about the two of you.", players: "2 or more players", age: "Ages 18+", time: "30 min", from: 49, sku: "never-54", tag: "18+" },
+    { id: "knowme", cat: "couples", url: "how-well-do-you-know-me.html", name: "How Well Do You Know Me?", line: "Guess your partner's answer. Keep the card if you are right.", players: "2 players", age: "Ages 18+", time: "30 min", from: 49, sku: "knowme-54", tag: "18+" },
+    { id: "coupons", cat: "couples", url: "love-coupons.html", name: "Love Coupons", line: "36 coupons to give and use. Breakfast in bed is one.", players: "For 2", age: "Adults", time: "All year", from: 35, sku: "coupons-36", tag: "New" },
   ];
   // Todo lo que se puede comprar. Es la única tabla de precios de la web; la del servidor tiene que dar igual.
   window.SKUS = {
@@ -29,6 +45,10 @@
     "match-24": { game: "match", price: 39 }, "tictactoe-10": { game: "tictactoe", price: 49 }, "four-42": { game: "four", price: 59 },
     "puzzle-24": { game: "puzzle", price: 45, detail: "24 pieces" }, "puzzle-48": { game: "puzzle", price: 59, detail: "48 pieces" },
     "spicy-54": { game: "spicy", price: 49 }, "jealous-54": { game: "jealous", price: 49 },
+    "cards-54": { game: "cards", price: 49 }, "poker-100": { game: "poker", price: 99 }, "crazy-108": { game: "crazy", price: 59 }, "bingo-6": { game: "bingo", price: 69 },
+    "checkers-24": { game: "checkers", price: 59 }, "charades-54": { game: "charades", price: 49 }, "oldmaid-35": { game: "oldmaid", price: 39 }, "gofish-36": { game: "gofish", price: 39 },
+    "dominoes-28": { game: "dominoes", price: 49 }, "snakes-100": { game: "snakes", price: 79 }, "jigsaw-24": { game: "jigsaw", price: 45 }, "twosided-24": { game: "twosided", price: 49 },
+    "couplecards-54": { game: "couplecards", price: 49 }, "never-54": { game: "never", price: 49 }, "knowme-54": { game: "knowme", price: 49 }, "coupons-36": { game: "coupons", price: 35 },
   };
   window.SIZED = { "whos-who": true, puzzle: true }; // juegos con más de un tamaño
   window.PACK = ["whos-who", "timeline", "trivia", "board"]; // Family Game Night

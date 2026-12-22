@@ -48,17 +48,26 @@
 
   function shelves() {
     $("shelves").innerHTML = window.CATEGORIES.map(function (c) {
-      return '<section class="shelf" id="' + c.id + '"><h3>' + esc(c.name) + "</h3><p>" + esc(c.line) + '</p><div class="ggrid">' + window.GAMES.filter(function (g) { return g.cat === c.id; }).map(Landing.gameCard).join("") + "</div></section>";
+      return '<section class="shelf" id="' + c.id + '"><h3>' + esc(c.name) + "</h3><p>" + esc(c.line) + '</p><div class="ggrid">' + window.GAMES.filter(function (g) { return g.cat === c.id; }).map(Landing.gameCard).join("") + '</div><button type="button" class="btn alt" data-all="' + c.id + '" hidden></button></section>';
     }).join("");
     $("catNav").innerHTML = [{ id: "all", name: "All" }].concat(window.CATEGORIES).map(function (c) { return '<button type="button" class="chip" data-cat="' + c.id + '">' + esc(c.name) + "</button>"; }).join("");
-    all("[data-cat]").forEach(function (b) { b.onclick = function () { filter(b.getAttribute("data-cat")); $("catMsg").textContent = all(".shelf:not([hidden]) .gcard").length + " games"; }; });
+    all("[data-cat]").forEach(function (b) { b.onclick = function () { filter(b.getAttribute("data-cat")); $("catMsg").textContent = all(b.getAttribute("data-cat") === "all" ? ".gcard" : ".shelf:not([hidden]) .gcard").length + " games"; }; });
+    all("[data-all]").forEach(function (b) {
+      b.textContent = "See all " + b.closest(".shelf").querySelectorAll(".gcard").length + " " + { family: "family games", kids: "games for kids", puzzles: "puzzles", couples: "games for couples" }[b.getAttribute("data-all")];
+      b.onclick = function () { var c = b.getAttribute("data-all"); document.querySelector('[data-cat="' + c + '"]').click(); $("catNav").scrollIntoView({ block: "center" }); document.querySelector('[data-cat="' + c + '"]').focus({ preventScroll: true }); };
+    });
     filter((history.state || {}).cat || "all");
   }
 
+  // En "All" cada categoría muestra 4 juegos y un botón con el resto: en el celular, 28 juegos seguidos son demasiado.
+  var FEW = 4;
   // Muestra una categoría sin mover la página. Queda en el historial: al volver de un juego, el filtro sigue puesto.
   function filter(cat) {
     all("[data-cat]").forEach(function (b) { var on = b.getAttribute("data-cat") === cat; b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); });
-    all(".shelf").forEach(function (s) { s.hidden = cat !== "all" && s.id !== cat; });
+    all(".shelf").forEach(function (s) { s.hidden = cat !== "all" && s.id !== cat;
+      var cards = all(".gcard", s); cards.forEach(function (c, i) { c.hidden = cat === "all" && i >= FEW; });
+      s.querySelector("[data-all]").hidden = cat !== "all" || cards.length <= FEW;
+    });
     history.replaceState({ cat: cat }, "");
   }
 

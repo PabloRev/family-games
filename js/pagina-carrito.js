@@ -11,7 +11,7 @@
   function on(sel, fn) { [].slice.call(box.querySelectorAll(sel)).forEach(function (el) { el.onclick = function () { fn(el); }; }); }
   function money(c) { return "$" + (c % 100 ? (c / 100).toFixed(2) : c / 100); }
   function game(id) { return window.GAMES.byId(id); }
-  function firstStep(g) { return g.url + Cart.demo() + (g.id === "puzzle" ? "#photo" : g.cat === "couples" ? "#couple" : "#name"); }
+  function firstStep(g) { return g.url + Cart.demo() + (g.cat === "puzzles" ? "#photo" : g.cat === "couples" ? "#couple" : "#name"); }
   function say(t) { $("cartMsg").textContent = t; }
   // El aviso queda hasta la próxima acción, aunque la pantalla se vuelva a dibujar.
   function fail(t) { warn = t; var e = $("payErr"); if (!e) return; e.textContent = t; e.hidden = false; }
