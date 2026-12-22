@@ -21,7 +21,7 @@
       steps: [["Add 6 to 14 faces", "One close photo each.", "faces"], ["Make two teams", "Red against blue.", "teams"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["face", "Pick your team"], ["grid", "Fill each column from the bottom up"], ["cup", "Line up four of your team"]],
       box: ["Fold-out board that lies flat on the table", "42 round pieces with your faces", "Box with your photo and family name"], second: "Second copy for the grandparents",
-      faq: [["Does the board stand up?", "No. It lies flat on the table, so it folds and fits in a small box."], ["Is it safe for small kids?", "Pieces are 1 inch wide. Not for children under 3."]],
+      faq: [["Does the board stand up?", "No. It lies flat on the table, so it folds and fits in its box."], ["Is it safe for small kids?", "Pieces are 1 inch wide. Not for children under 3."]],
     },
     puzzle: {
       h1: ["Your best photo,", "in pieces"], lead: "Pick 24 or 48 big square pieces.", cta: "Create my puzzle",
