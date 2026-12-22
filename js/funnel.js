@@ -251,10 +251,14 @@
     var canGuest = Math.min(st.size - total, maxGuests(st.size) - guestCount());
     $("addGuests").hidden = !(total < st.size && canGuest > 0 && real >= minReal);
   }
+  // Personajes 3D fijos, inventados: img/invitado-<nombre>.jpg. No se generan por pedido.
   var GUESTS = ["Robin", "Casey", "Jordan", "Alex", "Sky", "Charlie", "Riley", "Quinn"];
   $("addGuests").onclick = function () {
     var n = Math.min(st.size - active().length, maxGuests(st.size) - guestCount());
-    for (var i = 0; i < n; i++) st.faces.push(addFace({ src: Avatars.avatarUrl(900 + st.faces.length * 3), guest: true, name: GUESTS[guestCount() % GUESTS.length] }));
+    st.faces = st.faces.filter(function (f) { return !(f.guest && f.off); }); // los que sacó no quedan repetidos en la lista
+    var used = active().filter(function (f) { return f.guest; }).map(function (f) { return f.src; });
+    GUESTS.map(function (g) { return { src: "img/invitado-" + g.toLowerCase() + ".jpg", guest: true, name: g }; })
+      .filter(function (g) { return used.indexOf(g.src) < 0; }).slice(0, n).forEach(function (g) { st.faces.push(addFace(g)); });
     save(); renderCount();
   };
   // Con la muestra ya hecha no se repite: vuelve directo al control de nombres.
