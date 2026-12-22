@@ -46,11 +46,11 @@
       faq: [["We are more than 4", "Play in teams. Two people can share a color."], ["Can small kids play?", "Yes, from age 5 with some help."]],
     },
     spicy: {
-      h1: ["Date night,", "but spicy"], lead: "54 truths and dares with your two names on them.", adult: true,
-      steps: [["Add your names", "And your first date.", "pair"], ["Check your sample", "See 4 cards before you pay.", "cards"], ["Put the kids to bed", "We print it and ship it to your door.", "box"]],
-      play: [["cards", "Draw a card"], ["chat", "Tell the truth or take the dare"], ["heart", "Skip one? You owe a kiss"]],
-      box: ["54 cards: truths and dares", "Your two names on the cards", "Plain box. Only your names on it"], second: "Second game, a gift for another couple",
-      faq: [["How spicy is it?", "Flirty and romantic. Nothing explicit."], ["Can we skip a card?", "Always. Skip any card you do not like."]],
+      h1: ["Date night,", "but spicy"], lead: "One photo of you two. 54 questions about love, fire and how well you know each other.", adult: true,
+      steps: [["Add a photo of you two", "You become the characters.", "duo"], ["Answer 5 quick questions", "Then see 4 cards before you pay.", "cards"], ["Put the kids to bed", "We print it and ship it to your door.", "box"]],
+      play: [["cards", "Pick a deck: Love, Fire or Know me"], ["chat", "Answer out loud"], ["heart", "Skip it or get it wrong? You owe a kiss"]],
+      box: ["54 cards in 3 decks: Love, Fire and Know me", "Your names and characters on the cards", "Plain box. Only your names on it"], second: "Second game, a gift for another couple",
+      faq: [["What are the 3 decks?", "Love is about your story. Fire is flirty and sexy. Know me shows how well you know each other."], ["How spicy is it?", "You choose: sweet, flirty or bold. Nothing explicit."], ["Can we skip a card?", "Always. You also choose what to leave out, like exes or secrets."], ["What happens to our photo?", "Used only for your game. Deleted 30 days after delivery."]],
     },
     jealous: {
       h1: ["How jealous", "would you get?"], lead: "One photo of you two. 54 situations to rate from 0 to 10.", adult: true,
@@ -203,15 +203,19 @@
     grumpy: function () { return ["scene", '<span class="disc red">' + img(1, true) + "<b>The grumpy one</b></span>"]; },
     secret: function () { return ["scene", '<div class="ask"><b>Pack your bags. We are going to the beach!</b></div>']; },
     lock: function () { return ["scene", Art.jigsaw("img/producto-familia-750.jpg", 6, 4, [8, 9, 14, 15], false, true)]; },
-    cards: function () { return ["scene", id === "jealous" ? '<div class="print">' + duoCards().slice(0, 2).join("") + "</div>" : '<div class="cards8 four">' + sample().slice(0, 4).join("") + "</div>"]; },
+    cards: function () { return ["scene", DUO ? '<div class="print">' + duoCards().slice(0, 2).join("") + "</div>" : '<div class="cards8 four">' + sample().slice(0, 4).join("") + "</div>"]; },
     box: function () { return ["scene", '<div class="boxmock"><div class="bs">' + esc(g.name) + '</div><div class="bt">' + esc(owner) + "</div></div>"]; },
   };
   // Cuatro a la vista y el resto tapado: lo mismo que ve el cliente en su muestra.
-  function duoCards() { return [[0, "Sam laughs a lot with the waiter."], [1, "Alex turns the phone face down when you walk in."], [0, "Sam takes a new friend to Tony's Pizza."], [1, "A coworker saves Alex a seat every single day."]].map(function (c) { return Pareja.card(Avatars.PAIR[c[0]], c[1]); }); }
+  // Juegos con la carta de la pareja: a quién muestra (0, 1 o los dos), la frase y el mazo.
+  var DUO = {
+    spicy: [[0, "Sam, when did you know you loved Alex?", "Love"], [1, "Alex, what should Sam wear more often?", "Fire"], [0, "Sam, what was Alex like at 15?", "Know me"], [[0, 1], "What would your perfect night alone look like?", "Fire"]],
+    jealous: [[0, "Sam laughs a lot with the waiter."], [1, "Alex turns the phone face down when you walk in."], [0, "Sam takes a new friend to Tony's Pizza."], [1, "A coworker saves Alex a seat every single day."]],
+  }[id];
+  function duoCards() { return DUO.map(function (c) { return Pareja.card([].concat(c[0]).map(function (i) { return Avatars.PAIR[i]; }), c[1], false, c[2]); }); }
   function sample() {
     var faces = [0, 4, 5, 3], word = {
       goose: ["Burned pancakes", "Week at the lake", "Lost the exit", "First goal"], ludo: ["Burned pancakes", "Week at the lake", "Lost the exit", "First goal"],
-      spicy: ["Slow dance", "First date?", "One long kiss", "Whisper it"],
       charades: ["Dad's lost keys", "Grandma on the phone", "Leo's goal dance", "Mom's selfie"], snakes: ["First bike ride", "Paint on the wall", "Lost tooth", "Ate the cake"],
       never: ["Read your phone", "Hid a snack", "Faked a call", "Kept a gift"], knowme: ["Best trip?", "First crush?", "Big fear?", "Dream job?"], coupons: ["Movie night", "No dishes", "Sleep late", "Long hug"],
     }[id];
@@ -235,7 +239,7 @@
     '<div class="hero"><div class="hero-copy"><h1>' + p.h1[0] + ' <span class="u">' + p.h1[1] + '<svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6C25 1 70 1 99 5 70 4 30 5 1 8z" fill="#d94e18"/></svg></span></h1><p class="lead">' + p.lead + '</p><button class="btn" id="ctaStart" type="button">' + cta + '</button></div><div class="hero-art" data-art="' + id + '"></div></div>' +
     '<p class="strip">' + (p.adult ? "For adults only, 18+" : "See a sample before you pay") + "</p>" +
     '<div class="band mint" id="how"><h2>Just 3 simple steps</h2><p class="intro">About 5 minutes on your phone</p><ol class="steps">' + p.steps.map(function (s, i) { var sc = SCENE[s[2]](); return '<li class="step"><div class="' + sc[0] + '" aria-hidden="true">' + sc[1] + '</div><div class="top"><span class="n">' + (i + 1) + "</span><b>" + s[0] + "</b></div><p>" + s[1] + "</p></li>"; }).join("") + "</ol></div>" +
-    (g.cat === "puzzles" ? "" : '<div class="band cream"><h2>See a sample first</h2><p class="intro">See 4 before you pay. The rest is a surprise in the box.</p>' + (id === "jealous" ? '<div class="print wide" aria-hidden="true">' + duoCards().join("") + "</div>" : '<div data-sample="' + id + '" aria-hidden="true"></div>') + start(cta) + "</div>") +
+    (g.cat === "puzzles" ? "" : '<div class="band cream"><h2>See a sample first</h2><p class="intro">See 4 before you pay. The rest is a surprise in the box.</p>' + (DUO ? (DUO[0][2] ? Pareja.decks() : "") + '<div class="print wide" aria-hidden="true">' + duoCards().join("") + "</div>" : '<div data-sample="' + id + '" aria-hidden="true"></div>') + start(cta) + "</div>") +
     '<div class="band"><h2>How you play</h2><div class="play">' + p.play.map(function (x) { return "<div><span>" + icon(x[0]) + "</span><b>" + x[1] + "</b></div>"; }).join("") + '</div><p class="muted center-t">' + g.players + " &middot; " + g.age.toLowerCase() + " &middot; " + g.time.replace("min", "minutes") + "</p></div>" +
     '<div class="band peach"><h2>What\'s in the box</h2><ul class="inbox">' + p.box.map(function (b) { return "<li>" + b + "</li>"; }).join("") + "</ul>" + buy + "</div>" +
     '<div class="band"><h2>' + (couple ? "More for couples" : "More games") + '</h2><div class="ggrid" id="gameGrid"></div></div>' +
@@ -243,5 +247,5 @@
     '<div class="closing"><h2>' + (p.adult ? "Ready for date night?" : couple ? "Ready to make yours?" : "Ready for game night?") + '</h2><button class="btn white" type="button" data-start>' + cta + "</button></div>" +
     '<footer class="foot"><p>Product images are illustrations. The final game may look different.</p><p><a href="index.html">All games</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></p></footer>' +
     '<div class="sticky landing-sticky" id="landingSticky"><button class="btn" type="button" data-start>' + cta + (p.tiers ? ", from" : ",") + ' <span data-price="' + g.from + '"></span></button></div>';
-  if (id === "jealous") Pareja.fit();
+  if (DUO) Pareja.fit();
 })();

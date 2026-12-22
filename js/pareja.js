@@ -9,25 +9,51 @@
     tone: { title: "How bold do you want it?", opts: [["1", "Sweet and silly", "Safe for a first try"], ["2", "A little spicy", "Some cards will make you think"], ["3", "No filter", "For couples who can laugh at anything"]] },
     out: { title: "Anything to leave out?", sub: "We will not write cards about it.", many: true, opts: [["ex", "Exes"], ["work", "Work and coworkers"], ["phone", "Phones and texts"], ["friends", "Friends"]] },
   };
+  // Lo que cambia en Spicy. Las preguntas que no figuran acá son iguales en los dos juegos.
+  var SPICY = {
+    more: { title: "Who makes the first move?", sub: "Be honest.", faces: true, opts: [["a", ""], ["b", ""], ["same", "We both do"]] },
+    mix: { title: "Which cards do you want more of?", sub: "Your game always has all three.", opts: [["love", "Love", "Your story and how you feel"], ["fire", "Fire", "Flirty and sexy"], ["know", "Know me", "How well you know each other"], ["same", "The same of each"]] },
+    tone: { title: "How spicy do you want it?", opts: [["1", "Sweet and romantic", "Safe for a first try"], ["2", "Flirty", "Some cards will make you blush"], ["3", "Bold", "Spicy, but never explicit"]] },
+    out: { title: "Anything to leave out?", sub: "We will not write cards about it.", many: true, opts: [["ex", "Exes"], ["looks", "Clothes and looks"], ["secret", "Secrets"], ["future", "Plans for the future"]] },
+  };
+  // Los tres mazos de Spicy. Cada uno tiene su color (css: .love, .fire, .know) y su dibujo, así no dependen solo del color.
+  var KINDS = {
+    "Love": ["love", '<path d="M12 21C3 14 2 9 4 6c2-3 6-3 8 0 2-3 6-3 8 0 2 3 1 8-8 15z"/>'],
+    "Fire": ["fire", '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 2-2 2-5 1-9z"/>'],
+    "Know me": ["know", '<path fill-rule="evenodd" d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.9-1.4A10 10 0 1 0 12 2zm-1.2 14h2.400v2.400h-2.400zM8 9.500C8 7 9.700 5.600 12 5.600s4 1.500 4 3.600c0 2.600-2.800 3-2.800 5.300h-2.400c0-3.400 2.700-3.700 2.700-5.200 0-.9-.6-1.500-1.500-1.500s-1.600.6-1.600 1.700z"/>'],
+  };
+  function icon(kind) { return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + KINDS[kind][1] + "</svg>"; }
+  function decks() { return '<div class="decks">' + Object.keys(KINDS).map(function (k) { return '<div class="' + KINDS[k][0] + '">' + icon(k) + "<b>" + k + "</b></div>"; }).join("") + "</div>"; }
   function esc(s) { return Studio.esc(s); }
 
-  // ---------- diseño impreso: la misma estructura que la carta de Who's Who, en verde ----------
+  // ---------- diseño impreso: la misma estructura que la carta de Who's Who, con una banda de color ----------
   // photo = todavía es la foto del cliente, sin personaje: se encuadra para que no quede tapado el mentón.
-  function card(src, text, photo) { return '<div class="jc' + (photo ? " ph" : "") + '"><img alt="" src="' + src + '"><p>' + esc(text) + "</p></div>"; }
+  // srcs: una cara, o las dos si la carta es para ambos. kind: el mazo en Spicy, que además cambia el color.
+  function card(srcs, text, photo, kind) {
+    srcs = [].concat(srcs);
+    return '<div class="jc' + (photo ? " ph" : "") + (srcs.length > 1 ? " both" : "") + (kind ? " kind " + KINDS[kind][0] : "") + '">' + srcs.map(function (s) { return '<img alt="" src="' + s + '">'; }).join("") + "<p>" + (kind ? "<small>" + icon(kind) + kind + "</small>" : "") + "<span>" + esc(text) + "</span></p></div>";
+  }
   function box(name, who, srcs) { return '<div class="duobox"><small>' + esc(name) + "</small><b>" + esc(who) + "</b><div>" + srcs.map(function (s) { return '<img alt="" src="' + s + '">'; }).join("") + "</div></div>"; }
   function numbers() { return '<div class="nums" aria-hidden="true"><span>3</span><span>8</span><span class="b">3</span><span class="b">8</span></div>'; }
+  // Mide el texto contra el alto libre de la banda, sin contar sus márgenes.
+  function tight(p) {
+    var c = getComputedStyle(p), free = p.clientHeight - parseFloat(c.paddingTop) - parseFloat(c.paddingBottom);
+    var used = p.lastElementChild.getBoundingClientRect().bottom - p.firstElementChild.getBoundingClientRect().top;
+    return used > free + 0.5 || p.scrollWidth > p.clientWidth;
+  }
   // Igual que al imprimir: la letra baja hasta que el texto entra.
   function fit() {
     [].slice.call(document.querySelectorAll(".jc p")).forEach(function (p) {
       p.style.fontSize = "";
       if (!p.clientWidth) return;
-      for (var t = 9.6; t > 4 && (p.scrollHeight > p.clientHeight || p.scrollWidth > p.clientWidth);) p.style.fontSize = (t -= 0.3) + "cqw";
+      for (var t = 9.6; t > 4 && tight(p);) p.style.fontSize = (t -= 0.3) + "cqw";
     });
   }
   window.addEventListener("resize", fit);
   if (document.fonts) document.fonts.ready.then(fit);
 
   function flow(f) {
+    var spicy = f.game === "spicy", Q = spicy ? Object.assign({}, ASK, SPICY) : ASK;
     function photosReady() { var p = f.st().photos; return p.length === 2 && (f.st().consent || p.every(function (x) { return x.demo; })); }
     function name(i) { return f.st().couple[i].trim(); }
 
@@ -79,7 +105,7 @@
     }
 
     function ask(cfg) {
-      var st = f.st(), q = ASK[cfg.id], s = f.screen(q.title, q.sub), b, d = document.createElement("div");
+      var st = f.st(), q = Q[cfg.id], s = f.screen(q.title, q.sub), b, d = document.createElement("div");
       d.className = "sizes ask5" + (q.many ? " many" : ""); s.appendChild(d);
       q.opts.forEach(function (o) {
         var i = "ab".indexOf(o[0]), who = q.faces && i >= 0, el = document.createElement("button"); el.type = "button"; el.className = "size"; el._v = o[0];
@@ -104,15 +130,19 @@
     function face(i) { var p = f.st().photos[i], s = f.st().sample; return p ? s && s.src[p.id] || p.src : ""; }
     return {
       people: people, ask: ask, photosReady: photosReady,
-      answered: function (id) { return !!ASK[id].many || !!f.st().ask[id]; },
+      answered: function (id) { return !!Q[id].many || !!f.st().ask[id]; },
       // Una carta queda afuera si toca un tema que no quieren o si necesita que vivan juntos.
       fits: function (topic, home) { return f.st().out.indexOf(topic) < 0 && !(home && f.st().ask.live === "no"); },
-      card: function (raw, text) { var i = raw.indexOf("{b}") >= 0 ? 1 : 0, p = f.st().photos[i]; return card(face(i), text, p && !p.demo && face(i) === p.src); },
+      // La cara es la de quien se nombra primero. Sin nombres, la carta es para los dos.
+      card: function (raw, text, kind) {
+        var m = raw.match(/\{([ab])\}/), who = m ? ["ab".indexOf(m[1])] : [0, 1], p = f.st().photos[who[0]];
+        return card(who.map(face), text, p && !p.demo && face(who[0]) === p.src, kind);
+      },
       items: function () { return f.st().photos.map(function (p, i) { return { id: p.id, name: name(i), text: "", image: function () { return p.demo ? fetch(p.src).then(function (r) { return r.blob(); }) : Crops.get(p.id); } }; }); },
-      extras: function (title) { return '<h3 class="rest">Your box</h3>' + box(title, f.st().family, [face(0), face(1)]) + '<h3 class="rest">22 number cards</h3>' + numbers() + '<p class="privacy center-t">0 to 10 for each of you.</p>'; },
+      extras: function (title) { return spicy ? '<h3 class="rest">Your 3 decks</h3>' + decks() + '<h3 class="rest">Your box</h3><div class="duobox plain"><b>' + esc(f.st().family) + '</b></div><p class="privacy center-t">A plain box with only your names on it.</p>' : '<h3 class="rest">Your box</h3>' + box(title, f.st().family, [face(0), face(1)]) + '<h3 class="rest">22 number cards</h3>' + numbers() + '<p class="privacy center-t">0 to 10 for each of you.</p>'; },
     };
   }
   function $(id) { return document.getElementById(id); }
   function T() { return window.Track || { track: function () {} }; }
-  window.Pareja = { flow: flow, card: card, fit: fit };
+  window.Pareja = { flow: flow, card: card, fit: fit, decks: decks, KINDS: Object.keys(KINDS) };
 })();

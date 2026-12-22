@@ -172,7 +172,7 @@
       var heart = "M0 26C-34 2-30-24-13-26-4-27 0-19 0-15 0-19 4-27 13-26 30-24 34 2 0 26z";
       var out = bg("#ffe3e3") + tall(66, 58, -9, "#fff", '<path d="' + heart + '" fill="#d6294b" transform="translate(121 138) scale(1.35)"/>');
       out += tall(146, 42, 0, "#d6294b", '<path d="M0-34c14 16 24 26 24 42A24 24 0 0 1-24 8c0-9 5-15 10-20 1 8 5 11 8 11 3-11-1-22 6-33z" fill="#fff" transform="translate(201 126) scale(1.25)"/>');
-      return wrap(out + tall(226, 58, 9, "#fff", '<text x="281" y="146" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="28" fill="#d6294b">Dare</text>'));
+      return wrap(out + tall(226, 58, 9, "#fff", '<text x="281" y="158" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="64" fill="#d6294b">?</text>'));
     },
     jealous: function () {
       var out = bg("#e2f3ea") + tall(76, 48, -7, "#fff", '<path d="M96 146a36 36 0 0 1 72 0" transform="translate(-1 0)" fill="none" stroke="#19a974" stroke-width="13"/><path d="M131 110a36 36 0 0 1 36 36" fill="none" stroke="#e8541c" stroke-width="13"/><path d="M131 146l20-22" stroke="#1b1f3b" stroke-width="6" stroke-linecap="round"/>');

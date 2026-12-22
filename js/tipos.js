@@ -20,7 +20,7 @@
       end: "Ready for date night?",
     },
     kids: {
-      tab: "Kids", url: "kids-games.html", photo: "portada-match", at: 38, alt: "A girl shows her dad a card with a photo of her grandmother",
+      tab: "Kids", url: "kids-games.html", photo: "portada-match", at: 64, alt: "A girl turns over a card, finds her own photo and the matching card next to it, while her dad laughs",
       h1: "Games full of faces they know", lead: "Easy rules. Short games. Ages 3 and up.", cta: "See kids games",
       strip: "See a sample before you pay", h2: "Games for small hands", intro: "No reading needed for most of them",
       steps: [["Pick a game", "Most take 15 minutes or less.", ["Match", "Go Fish"]], ["Add faces they love", "Family, friends and pets.", ["marta", "lu", "joaquin"]], ["Play together", "We print it and ship it to your door.", ["Family game", "The Fergusons"]]],

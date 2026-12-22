@@ -68,15 +68,13 @@
     ["A big win", "First goal of the season", "Climb up"],
     ["A pet disaster", "The dog ate the homework", "Slide down"],
   ];
-  // {a} y {b} son los nombres; {p}, el lugar de la primera cita. En jealous siguen el tema que la deja afuera y si necesita que vivan juntos.
+  // {a} y {b} son los nombres; {p}, el lugar de la primera cita. En spicy siguen el mazo y el tema que la deja afuera; en jealous, el tema y si necesita que vivan juntos.
   var CARDS = {
     spicy: [
-      ["{a}, say the first thing you noticed about {b}.", "Truth"], ["{b}, kiss {a} somewhere you have not kissed today.", "Dare"],
-      ["{b}, what were you thinking on your first date at {p}?", "Truth"], ["{a}, give {b} a slow neck massage for one minute.", "Dare"],
-      ["{a}, describe your perfect night with {b}.", "Truth"], ["Slow dance for one full song.", "Dare"],
-      ["{b}, what should {a} wear more often?", "Truth"], ["{b}, whisper something you never dared to text {a}.", "Dare"],
-      ["{a}, where do you most want to kiss {b}?", "Truth"], ["Look into each other's eyes for 30 seconds. The first to laugh gives a kiss.", "Dare"],
-      ["{b}, plan a trip for just the two of you.", "Truth"], ["{a}, pick one: a kiss now, or a longer one later.", "Dare"],
+      ["{a}, when did you know you loved {b}?", "Love"], ["{a}, where do you most want to kiss {b}?", "Fire"], ["{b}, what does {a} order without reading the menu?", "Know me"],
+      ["{b}, what were you feeling on your first date at {p}?", "Love"], ["{b}, what should {a} wear more often?", "Fire", "looks"], ["{a}, what was {b} like at 15?", "Know me"],
+      ["What is your favorite memory of the two of you?", "Love"], ["What would your perfect night alone look like?", "Fire"], ["{b}, who was {a}'s first love?", "Know me", "ex"],
+      ["{b}, where do you see the two of you in ten years?", "Love", "future"], ["{a}, what did you never dare to text {b}?", "Fire", "secret"], ["{a}, what makes {b} laugh every time?", "Know me"],
     ],
     jealous: [
       ["{b} likes an old photo of an ex.", "", "ex"], ["{a} gets home at 2 am and forgot to text.", "", "phone", true],
@@ -204,6 +202,12 @@
     ],
     spicy: [
       { id: "couple", type: "couple" },
+      { id: "photo", type: "duo" },
+      { id: "years", type: "ask" },
+      { id: "more", type: "ask" },
+      { id: "mix", type: "ask" },
+      { id: "tone", type: "ask" },
+      { id: "out", type: "ask" },
       { id: "pick", type: "pick" },
       { id: "email", type: "email" },
       { id: "loading", type: "loading" },
@@ -346,7 +350,7 @@
 
   var VIEWS = {};
   // Pareja con personajes (js/pareja.js): solo en los juegos que cargan ese archivo.
-  var Duo = window.Pareja && Pareja.flow({ st: function () { return st; }, save: save, uid: uid, next: next, screen: screen, footer: footer, demo: DEMO, redraw: function () { go(current, false, true); } });
+  var Duo = window.Pareja && Pareja.flow({ game: GAME, st: function () { return st; }, save: save, uid: uid, next: next, screen: screen, footer: footer, demo: DEMO, redraw: function () { go(current, false, true); } });
   if (Duo) { VIEWS.duo = Duo.people; VIEWS.ask = Duo.ask; }
 
   VIEWS.family = function () {
@@ -794,7 +798,7 @@
     if (GAME === "tictactoe" || GAME === "four" || GAME === "checkers") return st.photos.map(function (p) { return { id: p.id, img: p.src, label: p.team === "blue" ? "Blue team" : "Red team", team: p.team }; });
     if (PUZ) return st.photos.length ? centerPieces().map(function (i) { return { id: "t" + i, img: st.photos[0].src, label: "", piece: i }; }) : [];
     if (TOLD) return STORIES.map(function (x, i) { return { id: "s" + i, text: storyText(i), label: x[2] }; }).filter(function (c) { return c.text; });
-    if (CARDS[GAME]) return CARDS[GAME].map(function (c, i) { return { id: "c" + i, text: fill(c[0]), label: c[1] || "0 to 10", out: Duo && !Duo.fits(c[2], c[3]), draw: Duo && function () { return Duo.card(c[0], fill(c[0])); } }; })
+    if (CARDS[GAME]) return CARDS[GAME].map(function (c, i) { return { id: "c" + i, text: fill(c[0]), label: c[1] || "0 to 10", out: Duo && !Duo.fits(c[2], c[3]), draw: Duo && function () { return Duo.card(c[0], fill(c[0]), c[1]); } }; })
       .filter(function (c) { return !c.out || st.sample && st.sample.ids.indexOf(c.id) >= 0; });
     if (GAME === "timeline") return st.photos.map(function (p) { return { id: p.id, img: p.src, label: p.year || p.decade }; });
     if (GAME === "board") return PLACES.map(function (p, i) { return { id: "p" + i, text: (st.places[i] || "").trim(), label: p }; }).filter(function (c) { return c.text; });
@@ -803,21 +807,26 @@
   function picked() { if (PUZ) return choices(); return choices().filter(function (c) { return (st.sample ? st.sample.ids : st.picked).indexOf(c.id) >= 0; }); }
   function face(c) { return c.img2 ? '<span class="dom"><img alt="" src="' + c.img + '"><img alt="" src="' + c.img2 + '"></span>' : c.img ? '<img alt="" src="' + c.img + '">' : '<span class="txt">' + esc(c.text) + "</span>"; }
 
+  // En los juegos con mazos, la muestra lleva al menos una carta de cada uno: los últimos lugares quedan para los que faltan.
+  var KINDS = GAME === "spicy" ? Pareja.KINDS : null;
+  function decksLeft() { return KINDS ? KINDS.filter(function (k) { return !picked().some(function (c) { return c.label === k; }); }) : []; }
+  function room(c) { var left = N - picked().length, need = decksLeft(); return left > 0 && (need.length < left || need.indexOf(c.label) >= 0); }
+
   VIEWS.pick = function () {
     var done = !!st.sample, b;
     if (!done && GAME === "trivia" && choices().length === N) st.picked = choices().map(function (c) { return c.id; }); // son 4: no hay nada que elegir
     var s = done ? screen("Your sample is ready", "You picked these. The rest is a surprise in the box.")
-      : screen("Pick " + N + " for your sample", "You see these " + UNIT + " before you pay. The rest is a surprise.");
+      : screen("Pick " + N + " for your sample", (KINDS ? "At least one of each kind" : "You see these " + UNIT + " before you pay") + ". The rest is a surprise.");
     var grid = document.createElement("div"); grid.className = "picks" + (VISUAL ? "" : " words"); s.appendChild(grid);
     (done ? picked() : choices()).forEach(function (c) {
       var el = document.createElement("button"); el.type = "button"; el.className = "pick"; el.disabled = done;
       el.innerHTML = face(c) + (c.label ? "<b>" + esc(c.label) + "</b>" : "");
       el.onclick = function () {
         var at = st.picked.indexOf(c.id);
-        if (at >= 0) st.picked.splice(at, 1); else if (picked().length < N) st.picked.push(c.id); else return;
+        if (at >= 0) st.picked.splice(at, 1); else if (room(c)) st.picked.push(c.id); else return;
         save(); mark();
       };
-      el._id = c.id; grid.appendChild(el);
+      el._id = c.id; el._c = c; grid.appendChild(el);
     });
     st.picked = st.picked.filter(function (id) { return choices().some(function (c) { return c.id === id; }); });
     b = footer(s, [{ label: "Continue", id: "stepNext", onclick: next }]);
@@ -826,10 +835,10 @@
       [].slice.call(grid.children).forEach(function (el) {
         var on = done || st.picked.indexOf(el._id) >= 0;
         el.classList.toggle("on", on); el.setAttribute("aria-pressed", on);
-        el.classList.toggle("dim", !on && k >= N);
+        el.classList.toggle("dim", !on && !room(el._c));
       });
       b[0].el.disabled = !done && k < N;
-      b[0].el.textContent = done || k >= N ? "Continue" : "Pick " + (N - k) + " more";
+      b[0].el.textContent = done || k >= N ? "Continue" : decksLeft().length === N - k ? "Now pick " + decksLeft().join(" and ") : "Pick " + (N - k) + " more";
     }
     mark();
   };
