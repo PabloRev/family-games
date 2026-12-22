@@ -1,7 +1,7 @@
-// Recortes grandes (hasta 1024 px) guardados en este teléfono hasta que se mandan. No entran en sessionStorage.
-// Si el navegador no deja usar IndexedDB, quedan en memoria mientras la página esté abierta. Se borran solos a las 24 horas.
+// Recortes grandes (hasta 1024 px) y juegos del carrito, guardados en este teléfono. No entran en sessionStorage.
+// Si el navegador no deja usar IndexedDB, quedan en memoria mientras la página esté abierta. Se borran solos a los 7 días.
 (function () {
-  var STORE = "crops", DAY = 24 * 3600 * 1000, mem = {}, dbp = null;
+  var STORE = "crops", WEEK = 7 * 24 * 3600 * 1000, mem = {}, dbp = null;
 
   function open() {
     if (dbp) return dbp;
@@ -36,7 +36,7 @@
     return run("readwrite", function (s) {
       s.openCursor().onsuccess = function (e) {
         var c = e.target.result; if (!c) return;
-        if (Date.now() - c.value.at > DAY) c.delete();
+        if (Date.now() - c.value.at > WEEK) c.delete();
         c.continue();
       };
     }).catch(warn);

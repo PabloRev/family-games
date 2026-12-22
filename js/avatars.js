@@ -185,5 +185,15 @@
     return res;
   }
 
-  window.Avatars = { make: make, avatarSVG: avatarSVG, avatarUrl: avatarUrl, urlFor: urlFor, groupSVG: groupSVG, dataUrl: dataUrl, demoFaces: demoFaces, FAMILY: FAMILY, randomTraits: randomTraits };
+  // Personas inventadas de la muestra, con foto (img/x-foto.jpg) y personaje 3D (img/x.jpg). Los índices son los de FAMILY.
+  var REAL = ["marta", "tomas", "lu", "tomas", "joaquin", "lu"];
+  function real(i, photo) { return '<img alt="" src="img/' + REAL[i % REAL.length] + (photo ? "-foto" : "") + '.jpg">'; }
+
+  // Círculo con la inicial del nombre (o un número si todavía no hay): a una persona real no se le inventa una cara.
+  function badge(name, n) {
+    var c = (Array.from(String(name || "").trim())[0] || String(n)).toUpperCase().replace(/[&<>]/g, function (x) { return "&#" + x.charCodeAt(0) + ";"; });
+    return dataUrl('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" fill="#ffe3d1"/><text x="100" y="135" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="96" fill="#b8400f">' + c + "</text></svg>");
+  }
+
+  window.Avatars = { real: real, badge: badge, make: make, avatarSVG: avatarSVG, avatarUrl: avatarUrl, urlFor: urlFor, groupSVG: groupSVG, dataUrl: dataUrl, demoFaces: demoFaces, FAMILY: FAMILY, randomTraits: randomTraits };
 })();

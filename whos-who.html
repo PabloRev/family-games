@@ -42,7 +42,7 @@
   <div class="band mint" id="how">
     <h2>Just 3 simple steps</h2>
     <p class="intro">About 5 minutes on your phone</p>
-    <ol class="steps"><li class="step"><div class="scene" aria-hidden="true"><img src="img/marta-foto.jpg" alt=""><img src="img/lu-foto.jpg" alt=""><img src="img/joaquin-foto.jpg" alt=""></div><div class="top"><span class="n">1</span><b>Add a family photo</b></div><p>We find every face for you.</p></li><li class="step"><div class="scene" aria-hidden="true"><div><div class="row"><img src="img/marta-foto.jpg" alt="">Grandma</div><div class="row"><img src="img/tomas-foto.jpg" alt="">Dad</div></div></div><div class="top"><span class="n">2</span><b>Name everyone</b></div><p>Then see a sample of your characters.</p></li><li class="step"><div class="scene wide" aria-hidden="true"><img src="img/producto-mesa.jpg" srcset="img/producto-mesa-750.jpg 750w, img/producto-mesa.jpg 1200w" sizes="(min-width:760px) 540px, 100vw" width="1200" height="1500" alt="" loading="lazy"></div><div class="top"><span class="n">3</span><b>Play together</b></div><p>We print it and ship it to your door.</p></li></ol>
+    <ol class="steps"><li class="step"><div class="scene" aria-hidden="true"><img src="img/marta-foto.jpg" alt=""><img src="img/lu-foto.jpg" alt=""><img src="img/joaquin-foto.jpg" alt=""></div><div class="top"><span class="n">1</span><b>Add a family photo</b></div><p>We find every face for you.</p></li><li class="step"><div class="scene" aria-hidden="true"><div><div class="row"><img src="img/marta-foto.jpg" alt="">Grandma</div><div class="row"><img src="img/tomas-foto.jpg" alt="">Dad</div></div></div><div class="top"><span class="n">2</span><b>Name everyone</b></div><p>Then see a sample of your characters.</p></li><li class="step"><div class="scene wide" aria-hidden="true"><img src="img/producto-whos-who.jpg" srcset="img/producto-whos-who-750.jpg 750w, img/producto-whos-who.jpg 1200w" sizes="(min-width:760px) 540px, 100vw" width="1200" height="1500" alt="" loading="lazy"></div><div class="top"><span class="n">3</span><b>Play together</b></div><p>We print it and ship it to your door.</p></li></ol>
   </div>
   <div class="band cream">
     <h2>See a sample first</h2>
@@ -59,11 +59,12 @@
     <h2>What's in the box</h2>
     <ul class="inbox"><li>12, 16 or 24 character cards with your family</li><li>Card stands for two players</li><li>Secret-pick deck</li><li>Box with your family name</li></ul>
     <div class="tiers">
-      <div class="tier"><b>12 faces</b><span class="amt">$69</span><small>Small families</small></div>
-      <div class="tier pop"><b>16 faces</b><span class="amt">$79</span><small>Grandparents to grandkids</small></div>
-      <div class="tier"><b>24 faces</b><span class="amt">$99</span><small>Reunions</small></div>
+      <div class="tier"><b>12 faces</b><span class="amt" data-price="76">$76</span><small>Small families</small></div>
+      <div class="tier pop"><b>16 faces</b><span class="amt" data-price="87">$87</span><small>Grandparents to grandkids</small></div>
+      <div class="tier"><b>24 faces</b><span class="amt" data-price="109">$109</span><small>Reunions</small></div>
     </div>
-    <p class="muted center-t">Second copy for the grandparents: 40% off</p>
+    <p class="center-t"><span class="sale-note" data-sale hidden></span></p>
+    <p class="muted center-t">Second copy for the grandparents: 20% off</p>
   </div>
   <div class="band">
     <h2>More family games</h2>
@@ -78,7 +79,7 @@
     <button class="btn white" type="button" data-start>Create my game</button>
   </div>
   <footer class="foot"><p>Product images are illustrations. The people shown are not real.</p><p><a href="index.html">All games</a> &middot; <a href="whos-who.html">Who's Who</a> &middot; <a href="timeline.html">Timeline</a> &middot; <a href="trivia.html">Trivia</a> &middot; <a href="board-game.html">Board game</a></p><p>family games is operated by Zerftech LLC, Florida. <span class="proto-flag">Draft.</span></p></footer>
-  <div class="sticky landing-sticky" id="landingSticky"><button class="btn" type="button" data-start>Create my game, from $69</button></div>
+  <div class="sticky landing-sticky" id="landingSticky"><button class="btn" type="button" data-start>Create my game, from <span data-price="76">&nbsp;$76</span></button></div>
 </section>
 
 <!-- 1. NOMBRE -->
@@ -211,45 +212,25 @@
   <input class="field" id="boxName" type="text" maxlength="40">
   <p class="lab">On the cards</p>
   <div class="names" id="reviewList"></div>
+  <button class="btn ghost" id="reviewSize" type="button">Change the number of faces</button>
   <button class="btn ghost" id="reviewFaces" type="button">A face is wrong. Change faces</button>
   <div class="spacer"></div>
-  <div class="sticky"><button class="btn" id="reviewNext" type="button">Names are right</button></div>
+  <p class="err" id="addErr" role="alert" hidden></p>
+  <div class="sticky"><button class="btn" id="reviewNext" type="button">Add to cart</button></div>
 </section>
 
-<!-- 10. PEDIDO -->
-<section class="screen" id="s-checkout" data-step="10" data-name="checkout" hidden>
-  <h2 class="q">Your order</h2>
-  <div class="boxmock" id="boxMock"></div>
-  <label class="copy"><input type="checkbox" id="secondCopy"> <span>Second copy for <b id="copyPrice">$41</b> <span class="muted">(40% off)</span></span></label>
-  <div class="summary">
-    <div class="row"><span><span id="sumName">Who's Who, 12 faces</span><button class="link" id="changeSize" type="button">Change size</button></span><b id="sumBase">$69</b></div>
-    <div class="row" id="sumCopyRow" hidden><span>Second copy</span><b id="sumCopy">$41</b></div>
-    <div class="row"><span>Shipping (US)</span><b id="sumShip">Free</b></div>
-    <div class="row total"><span>Total</span><b id="sumTotal">$69</b></div>
-  </div>
-  <form id="payForm" method="post" action="/checkout">
-    <input type="hidden" name="sku" id="fSku">
-    <input type="hidden" name="copies" id="fCopies" value="1">
-    <input type="hidden" name="family" id="fFamily">
-    <input type="hidden" name="funnel_id" id="fFunnel">
-    <input type="hidden" name="fbp" id="fFbp">
-    <input type="hidden" name="fbc" id="fFbc">
-    <input type="hidden" name="consent" id="fConsent">
-    <p class="err" id="protoMsg" role="alert" hidden>Payment is off in this prototype.</p>
-    <div class="spacer"></div>
-    <div class="sticky"><button class="btn" id="payBtn" type="submit">Continue to payment</button></div>
-  </form>
-</section>
 
 </main>
 <script src="js/avatars.js"></script>
 <script src="js/games.js"></script>
+<script src="js/precios.js"></script>
+<script src="js/crops.js"></script>
+<script src="js/carrito.js"></script>
+<script src="js/fotos.js"></script>
 <script src="js/art.js"></script>
 <script src="js/landing.js"></script>
 <script src="js/faces.js"></script>
-<script src="js/crops.js"></script>
 <script src="js/studio.js"></script>
-<script src="js/pay.js"></script>
 <script src="js/funnel.js"></script>
 </body>
 </html>

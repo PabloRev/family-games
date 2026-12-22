@@ -1,0 +1,129 @@
+// Pantalla del carrito: juegos, copias, descuentos, pack, envío y pago.
+(function () {
+  var T = window.Track || { track: function () {} }, esc = Landing.esc, box = document.getElementById("cart");
+  var DEMO = /[?&]demo=1/.test(location.search), zip = "", ship = null, undo = null, busy = false, warn = "";
+  try { zip = sessionStorage.getItem("fg_zip") || ""; } catch (e) {}
+  function $(id) { return document.getElementById(id); }
+  function on(sel, fn) { [].slice.call(box.querySelectorAll(sel)).forEach(function (el) { el.onclick = function () { fn(el); }; }); }
+  function money(c) { return "$" + (c % 100 ? (c / 100).toFixed(2) : c / 100); }
+  function game(id) { return window.GAMES.byId(id); }
+  function firstStep(g) { return g.url + Cart.demo() + (g.id === "puzzle" ? "#photo" : g.cat === "couples" ? "#couple" : "#name"); }
+  function say(t) { $("cartMsg").textContent = t; }
+  // El aviso queda hasta la próxima acción, aunque la pantalla se vuelva a dibujar.
+  function fail(t) { warn = t; var e = $("payErr"); if (!e) return; e.textContent = t; e.hidden = false; }
+  // Lo que suma al total agregar este juego ahora, con el descuento ya puesto.
+  function extra(a, sku) { var s = window.SKUS[sku]; return Cart.price(a, [{ game: s.game, price: s.price }]).total - Cart.price(a).total; }
+
+  function lineHtml(l, p) {
+    var s = window.SKUS[l.sku], g = game(s.game), us = p.units.filter(function (u) { return u.line === l.id; });
+    var pay = us.reduce(function (n, u) { return n + u.pay; }, 0), offs = us.map(function (u) { return u.off; });
+    var same = offs.every(function (o) { return o === offs[0]; });
+    var note = same ? (offs[0] ? offs[0] + "% off" : "") : offs.filter(Boolean).map(function (o) { return "one at " + o + "% off"; }).slice(0, 2).join(", ") + (offs.filter(Boolean).length > 2 ? " and more" : "");
+    return '<li class="cline" data-id="' + esc(l.id) + '"><div class="cpic" aria-hidden="true">' + Landing.picture(s.game) + '</div><div class="cinfo"><div class="ctop"><h2>' + esc(g.name) + "</h2><b>" + money(pay * 100) + "</b></div>" +
+      '<p>For ' + esc(l.family) + (s.detail ? ". " + s.detail : "") + "</p>" + (note ? '<p class="coff">' + note + "</p>" : "") + "</div>" +
+      '<div class="cact"><div class="qty" role="group" aria-label="Copies of ' + esc(g.name) + '"><button type="button" data-less aria-label="One copy less"' + (l.qty === 1 ? " disabled" : "") + '>&minus;</button><span aria-live="polite">' + l.qty + (l.qty === 1 ? " copy" : " copies") + '</span><button type="button" data-more aria-label="One copy more"' + (Cart.count() >= Cart.MAX ? " disabled" : "") + '>+</button></div><button type="button" class="link" data-edit aria-label="Edit ' + esc(g.name) + '">Edit</button><button type="button" class="link" data-del aria-label="Remove ' + esc(g.name) + '">Remove</button></div></li>';
+  }
+
+  function packHtml(a) {
+    var done = 0, next = null;
+    var rows = window.PACK.map(function (id) { var ok = Cart.has(id); if (ok) done++; else if (!next) next = game(id); return "<li" + (ok ? ' class="ok"' : "") + ">" + esc(game(id).name) + (ok ? " <span>Ready</span>" : "") + "</li>"; }).join("");
+    if (!next) return '<section class="cbox"><h2>Your Family Game Night pack is complete</h2><ul class="packlist">' + rows + "</ul></section>";
+    return '<section class="cbox"><h2>Family Game Night: ' + done + " of 4 ready</h2><ul class=\"packlist\">" + rows + '</ul><a class="btn" href="' + firstStep(next) + '">Make ' + esc(next.name) + ", $" + extra(a, next.sku) + '</a><button type="button" class="btn ghost" id="packOff">I only want these games</button></section>';
+  }
+
+  function moreHtml(a) {
+    if (Cart.count(a) >= Cart.MAX) return '<section class="cbox"><p>Your cart is full. The limit is ' + Cart.MAX + " games per order.</p></section>";
+    var couples = a.every(function (l) { return game(window.SKUS[l.sku].game).cat === "couples"; });
+    var g = window.GAMES.filter(function (x) { return !Cart.has(x.id) && (x.cat === "couples") === couples; })[0], one = a.length === 1 && a[0].qty === 1;
+    return '<section class="cbox"><h2>' + (couples ? "One for you, one for your friends" : "One for you, one for the grandparents") + "</h2><p>" + Price.rule + ". The biggest discount goes to the lowest-priced game.</p>" +
+      (one ? '<button type="button" class="btn alt" id="addCopy">Add a second copy, $' + extra(a, a[0].sku) + "</button>" : "") +
+      (g ? '<a class="btn alt" href="' + firstStep(g) + '">Add ' + esc(g.name) + ", " + (window.SIZED[g.id] ? "from " : "") + "$" + extra(a, g.sku) + "</a>" : "") +
+      '<a class="morelink" href="index.html' + Cart.demo() + '#games">See all games</a></section>';
+  }
+
+  function render() {
+    var a = Cart.read();
+    Landing.cartLink();
+    if (!a.length) {
+      box.innerHTML = '<h1>Your cart</h1><p class="cempty">Your cart is empty.</p>' + (undo ? undoHtml() : "") + '<a class="btn" href="index.html' + Cart.demo() + '#games">Choose a game</a>';
+      wireUndo(); return;
+    }
+    var p = Cart.price(a), rate = Pay.enabled || DEMO, sum = p.total * 100 + (ship || 0);
+    box.innerHTML = "<h1>Your cart</h1>" + (/[?&]canceled=1/.test(location.search) ? '<p class="draftnote">You were not charged. Your games are still here.</p>' : "") +
+      '<ul class="clines">' + a.map(function (l) { return lineHtml(l, p); }).join("") + "</ul>" + (undo ? undoHtml() : "") + '<p class="muted small keep">Your cart and photos stay on this phone for 7 days.</p>' +
+      (Cart.pack() ? packHtml(a) : moreHtml(a)) +
+      '<div class="summary"><div class="row"><span>' + (p.units.length === 1 ? "1 game" : p.units.length + " games") + "</span><b>" + money(p.list * 100) + "</b></div>" +
+      (p.saved ? '<div class="row save"><span>You save</span><b>&minus;' + money(p.saved * 100) + "</b></div>" : "") +
+      (rate ? '<form class="row zip" id="zipForm" novalidate><label for="zip">Ship to ZIP code</label><input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="33101" value="' + esc(zip) + '" aria-describedby="zipErr"><b id="shipCost">' + (ship === null ? "" : money(ship)) + '</b></form><p class="err" id="zipErr" role="alert" hidden></p>' + (Pay.enabled ? "" : '<p class="muted small">Sample rate, only for this demo.</p>')
+        : '<div class="row"><span>Shipping (US)</span><b>Added at checkout</b></div>') +
+      '<div class="row total"><span>' + (rate && ship === null ? "Total before shipping" : "Total") + "</span><b>" + money(sum) + "</b></div></div>" +
+      '<p class="err" id="payErr" role="alert"' + (warn ? "" : " hidden") + ">" + esc(warn) + '</p><div class="spacer"></div><div class="sticky"><button class="btn" id="payBtn" type="button">Continue to payment</button></div>';
+    wire(a, p);
+  }
+
+  function undoHtml() { return '<p class="undo">Removed ' + esc(game(window.SKUS[undo.line.sku].game).name) + '. <button type="button" class="link" id="undo">Undo</button></p>'; }
+  function wireUndo() { if ($("undo")) $("undo").onclick = function () { Cart.restore(undo.line, undo.at); undo = null; changed("Your game is back."); }; }
+  // Cambió la cantidad de juegos: el envío se vuelve a pedir.
+  function changed(t) { ship = null; warn = ""; render(); say(t); if (zip.length === 5) quote(); }
+  function idOf(el) { return el.closest(".cline").getAttribute("data-id"); }
+  function focus(id, sel) { var el = [].slice.call(box.querySelectorAll(".cline")).filter(function (x) { return x.getAttribute("data-id") === id; })[0], b = el && el.querySelector(sel); if (b && !b.disabled) b.focus(); }
+  function step(el, d, sel) { var id = idOf(el), l = Cart.read().filter(function (x) { return x.id === id; })[0]; if (l && Cart.setQty(id, l.qty + d)) { undo = null; changed("Updated. " + (l.qty + d) + (l.qty + d === 1 ? " copy." : " copies.")); focus(id, sel); } }
+
+  function quote() {
+    var err = $("zipErr"), z = zip;
+    if (!/^\d{5}$/.test(z)) { if (err) { err.textContent = "Enter a 5-digit ZIP code."; err.hidden = false; } return Promise.resolve(false); }
+    $("shipCost").textContent = "…";
+    var n = Cart.count(), ask = Pay.enabled ? Pay.shipping(z, Cart.read()) : Promise.resolve(800 + 300 * (n - 1));
+    return ask.then(function (c) { if (z !== zip || n !== Cart.count()) return false; ship = c; try { sessionStorage.setItem("fg_zip", z); } catch (e) {} var had = document.activeElement && document.activeElement.id === "zip"; render(); if (had) $("zip").focus(); return true; })
+      .catch(function (e) {
+        if (z !== zip || !$("zipErr")) return false;
+        $("shipCost").textContent = ""; $("zipErr").hidden = false;
+        $("zipErr").textContent = { zip_not_served: "We only ship to the 48 connected states for now.", bad_zip: "We don't know this ZIP code. Check the 5 digits." }[e.message] || "We could not get the shipping price. Try again.";
+        return false;
+      });
+  }
+
+  function wire(a, p) {
+    on("[data-more]", function (el) { step(el, 1, "[data-more]"); });
+    on("[data-less]", function (el) { step(el, -1, "[data-less]"); });
+    on("[data-del]", function (el) { var id = idOf(el), at = a.map(function (l) { return l.id; }).indexOf(id); undo = { line: a[at], at: at }; Cart.remove(id); changed("Removed."); $("undo").focus(); });
+    on("[data-edit]", function (el) {
+      var l = a.filter(function (x) { return x.id === idOf(el); })[0];
+      Cart.edit(l).then(function (url) { if (url) location.href = url; else fail("We can't open this game on this phone anymore. Remove it and make it again."); });
+    });
+    wireUndo();
+    if ($("packOff")) $("packOff").onclick = function () { Cart.pack(false); render(); };
+    if ($("addCopy")) $("addCopy").onclick = function () { Cart.setQty(a[0].id, 2); undo = null; changed("Second copy added."); };
+    if ($("zip")) {
+      $("zip").oninput = function () { var v = this.value.replace(/\D/g, ""); if (v !== this.value) this.value = v; zip = v; $("zipErr").hidden = true; if (ship !== null) { ship = null; $("shipCost").textContent = ""; } if (v.length === 5) quote(); };
+      $("zipForm").onsubmit = function (e) { e.preventDefault(); quote(); };
+    }
+    $("payBtn").onclick = function () { pay(a, p); };
+  }
+
+  function items(p) {
+    return p.units.map(function (u) { var l = Cart.read().filter(function (x) { return x.id === u.line; })[0]; return { item_id: l.sku, item_name: game(u.game).name, price: u.pay, quantity: 1 }; });
+  }
+  function pay(a, p) {
+    if (busy) return;
+    warn = "";
+    if (!Pay.enabled) { fail("Checkout is not open yet. You were not charged."); return; }
+    if (ship === null) { quote().then(function (ok) { if (ok) say("Shipping added. Check your total."); else if ($("zip")) $("zip").focus(); }); return; }
+    var its = items(p), b = $("payBtn");
+    T.track("begin_checkout", { currency: "USD", value: p.total, items: its });
+    busy = true; b.disabled = true; b.textContent = "Opening checkout…";
+    Pay.go({ cart: a, zip: zip, email: a[a.length - 1].email, total: p.total * 100 + ship, value: p.total, items: its }).catch(function (e) {
+      busy = false; ship = e.message === "price_changed" ? null : ship; render();
+      fail({ price_changed: "The price changed. Check your new total, then continue.", already_paid: "This order is already paid. Check your email.", payment_pending: "A payment for this order is still open. Wait a few minutes.", sample_not_ready: "One of your samples is not ready. Open the game and check it.", not_ready: "Checkout is not open yet. You were not charged.", too_many: "Too many tries today. Please come back tomorrow." }[e.message] || "We could not open the payment page. You were not charged. Try again.");
+      if (e.message === "price_changed" && zip.length === 5) quote();
+    });
+  }
+
+  // Volver con "atrás" desde Stripe, o cambiar el carrito en otra pestaña.
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { busy = false; render(); } });
+  window.addEventListener("storage", function (e) { if (e.key === "fg_cart") { ship = null; render(); if (zip.length === 5 && $("zip")) quote(); } });
+  Landing.init({ game: null });
+  render();
+  if (zip.length === 5 && $("zip")) quote();
+  if (Cart.count()) { var p0 = Cart.price(); T.track("view_cart", { currency: "USD", value: p0.total, items: items(p0) }); }
+})();

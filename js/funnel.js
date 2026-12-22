@@ -1,22 +1,25 @@
 // Paso a paso de Who's Who. Mobile first.
-// 1 nombre, 2 foto, 3 caras, 4 cantidad, 5 nombres, 6 elegir muestra, 7 mail, 8 muestra, 9 control de nombres, 10 pedido.
+// 1 nombre, 2 foto, 3 caras, 4 cantidad, 5 nombres, 6 elegir muestra, 7 mail, 8 muestra, 9 control de nombres. Después va al carrito.
 // El cliente ve 4 personajes. El resto va tapado, antes y después de pagar.
-// La generación se conecta en js/studio.js. El precio que se cobra lo decide el servidor; estos números son solo para mostrar.
+// La generación se conecta en js/studio.js. El precio que se cobra lo decide el servidor; el de acá es solo para mostrar.
 (function () {
-  var PRICES = { 12: 69, 16: 79, 24: 99 };
-  var EXTRA = { 12: 41, 16: 47, 24: 59 };
+  var PRICES = {};
+  [12, 16, 24].forEach(function (s) { PRICES[s] = Price.now("whos-who", window.SKUS["juego-" + s].price); });
   var SIZES = [12, 16, 24];
-  var TOTAL_STEPS = 10;
+  var TOTAL_STEPS = 9;
   var N = Studio.SAMPLE;
   var ITEM_NAME = "Family Who's Who";
   var KEY = "jf_state2";
-  var PROTO = !!(window.TRACK_CONFIG && window.TRACK_CONFIG.prototype); // prototipo: pago apagado, familia de muestra visible
-  var DEMO = PROTO || /[?&]demo=1/.test(location.search);
-  var SHIP = ((window.Track && Track.config.shippingCents) || 0) / 100;
+  var DEMO = !!(window.TRACK_CONFIG && window.TRACK_CONFIG.prototype) || /[?&]demo=1/.test(location.search);
   var T = window.Track || { track: function () {}, cookie: function () { return ""; }, sha256: async function () { return ""; } };
   var esc = Studio.esc;
 
-  var st = load() || { id: uid(), family: "", faces: [], size: 12, copies: 1, email: "", consent: false, picked: [], sample: null };
+  // Si ya hay un juego de familia en el carrito, el mail y el apellido vienen puestos.
+  function fresh() {
+    var l = Cart.last(), same = l && window.GAMES.byId(window.SKUS[l.sku].game).cat !== "couples";
+    return { id: uid(), family: same ? l.family : "", faces: [], size: 12, email: l ? l.email : "", consent: false, picked: [], sample: null, line: "", order: null };
+  }
+  var st = Object.assign(fresh(), load());
   var lastPhoto = null, manualBoxes = [], uploading = false;
 
   function uid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
@@ -26,12 +29,6 @@
   function money(n) { return "$" + (Math.round(n * 100) / 100).toString(); }
   function sku() { return "juego-" + st.size; }
   function item(qty) { return { item_id: sku(), item_name: ITEM_NAME + ", " + st.size + " faces", item_variant: st.size + " faces", price: PRICES[st.size], quantity: qty || 1 }; }
-  function orderValue() { return PRICES[st.size] + (st.copies === 2 ? EXTRA[st.size] : 0); }
-  function itemsForOrder() {
-    var a = [item(1)];
-    if (st.copies === 2) a.push({ item_id: sku() + "-copy", item_name: "Second copy", price: EXTRA[st.size], quantity: 1 });
-    return a;
-  }
   function active() { return st.faces.filter(function (f) { return !f.off; }); }
   function realCount() { return active().filter(function (f) { return !f.guest; }).length; }
   function guestCount() { return active().filter(function (f) { return f.guest; }).length; }
@@ -47,7 +44,7 @@
   function addFace(f) { return Object.assign({ id: uid(), small: false, guest: false, off: false, name: "" }, f); }
 
   // ---------- navegación ----------
-  var SCREENS = ["landing", "name", "photo", "faces", "count", "names", "pick", "email", "loading", "preview", "review", "checkout"];
+  var SCREENS = ["landing", "name", "photo", "faces", "count", "names", "pick", "email", "loading", "preview", "review"];
   var current = null;
 
   function show(name, push) {
@@ -77,7 +74,6 @@
     if (from("email") && !st.sample && picked().length < N) return "pick";
     if (from("loading") && !validEmail(st.email)) return "email";
     if (from("preview") && !st.sample) return "email";
-    if (from("checkout") && unnamed()) return "review";
     return name;
   }
 
@@ -100,11 +96,11 @@
     loading: runLoading,
     preview: renderPreview,
     review: renderReview,
-    checkout: renderCheckout,
   };
 
   // ---------- landing ----------
-  function startFunnel() { T.track("start_funnel", {}); show("name"); }
+  // Un juego que ya está en el carrito no se pisa: empezar de nuevo hace otro.
+  function startFunnel() { if (st.line) { st = fresh(); save(); } T.track("start_funnel", {}); show("name"); }
   (function landing() {
     if (DEMO) $("useDemo").hidden = false;
     Landing.init({ game: "whos-who", onStart: startFunnel });
@@ -375,7 +371,6 @@
     T.track("preview_generated", { faces_total: open.length, faces: st.size });
   }
   $("previewNext").onclick = function () {
-    T.track("add_to_cart", { currency: "USD", value: PRICES[st.size], items: [item(1)] });
     show("review");
   };
 
@@ -383,44 +378,29 @@
   function checkReview() {
     var m = unnamed() + (st.family.trim() ? 0 : 1);
     $("reviewNext").disabled = m > 0;
-    $("reviewNext").textContent = m ? m + (m === 1 ? " name is missing" : " names are missing") : "Names are right";
+    $("reviewNext").textContent = m ? m + (m === 1 ? " name is missing" : " names are missing") : st.line ? "Save changes" : "Add to cart";
   }
   function renderReview() { $("boxName").value = st.family; nameRows($("reviewList"), 0, checkReview); checkReview(); }
   $("boxName").oninput = function () { st.family = this.value; save(); checkReview(); };
   $("reviewFaces").onclick = function () { show("faces"); };
-  $("reviewNext").onclick = function () { st.family = st.family.trim(); save(); show("checkout"); };
+  $("reviewSize").onclick = function () { show("count"); };
 
-  // ---------- 10 pedido ----------
-  function renderCheckout() {
-    $("boxMock").innerHTML = '<div class="bs">Who\'s Who</div><div class="bt">' + esc(st.family) + "</div>";
-    $("secondCopy").checked = st.copies === 2;
-    $("copyPrice").textContent = money(EXTRA[st.size]);
-    $("sumName").textContent = "Who's Who, " + st.size + " faces";
-    $("sumBase").textContent = money(PRICES[st.size]);
-    $("sumCopyRow").hidden = st.copies !== 2;
-    $("sumCopy").textContent = money(EXTRA[st.size]);
-    $("sumShip").textContent = SHIP ? money(SHIP) : "Free";
-    $("sumTotal").textContent = money(orderValue() + SHIP);
-    $("fSku").value = sku(); $("fCopies").value = st.copies; $("fFamily").value = st.family; $("fFunnel").value = st.id;
-    $("fFbp").value = T.cookie("_fbp"); $("fFbc").value = T.cookie("_fbc"); $("fConsent").value = st.consent ? "yes" : "";
-    $("protoMsg").hidden = true;
-  }
-  $("changeSize").onclick = function () { show("count"); };
-  $("secondCopy").onchange = function () { st.copies = this.checked ? 2 : 1; save(); renderCheckout(); };
-  $("payForm").onsubmit = function (e) {
-    e.preventDefault();
-    var form = this;
-    T.track("begin_checkout", { currency: "USD", value: orderValue(), items: itemsForOrder() });
-    if (PROTO) { $("protoMsg").hidden = false; return; }
-    // Sitio estático (GitHub Pages): link de pago de Stripe. Con servidor: formulario a /checkout.
-    if (window.Pay && Pay.enabled) {
-      if (!Pay.linkFor(sku(), st.copies)) { $("protoMsg").textContent = "Checkout is not open yet. You were not charged."; $("protoMsg").hidden = false; return; }
-      $("payBtn").disabled = true; $("payBtn").textContent = "Opening checkout…";
-      setTimeout(function () { Pay.go({ sku: sku(), copies: st.copies, value: orderValue(), items: itemsForOrder(), email: st.email, funnelId: st.id }); }, 300);
-      return;
-    }
-    $("payBtn").disabled = true; $("payBtn").textContent = "Opening checkout…";
-    setTimeout(function () { form.submit(); }, 300);
+  // ---------- al carrito ----------
+  $("reviewNext").onclick = function () {
+    var btn = this, isNew = !st.line;
+    btn.disabled = true; btn.textContent = "Adding…"; $("addErr").hidden = true;
+    if (isNew) st.line = st.id;
+    st.family = st.family.trim(); save();
+    Cart.add({ id: st.line, sku: sku(), family: st.family, email: st.email, key: KEY, state: st, order: st.order }).then(function (r) {
+      if (r === "ok") {
+        if (isNew) T.track("add_to_cart", { currency: "USD", value: PRICES[st.size], items: [item(1)] });
+        location.href = Cart.url(); return;
+      }
+      if (isNew) { st.line = ""; save(); }
+      btn.disabled = false; btn.textContent = "Try again";
+      $("addErr").textContent = r === "full" ? "Your cart is full. The limit is " + Cart.MAX + " games per order." : "This browser can't save your cart. Turn off private mode and try again.";
+      $("addErr").hidden = false;
+    });
   };
 
   // ---------- arranque ----------

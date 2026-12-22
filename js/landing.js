@@ -1,23 +1,63 @@
-// Partes comunes de las landings: dibujos, otros juegos, barra fija y botones de empezar.
+// Partes comunes de las landings: oferta de la semana, precios, dibujos, otros juegos, barra fija y botones de empezar.
 // Landing.init({ game: "timeline", onStart: fn })
 (function () {
-  var F = Avatars.FAMILY;
   function $(id) { return document.getElementById(id); }
+  function all(sel) { return [].slice.call(document.querySelectorAll(sel)); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function hasPhoto(id) { return (window.PHOTOS || []).indexOf(id) >= 0; }
 
-  function gameCard(g) {
-    return '<a class="gcard" href="' + g.url + '" data-game="' + g.id + '"><div class="gart">' + (g.photo ? '<img alt="" loading="lazy" src="' + g.photo + '">' : Art.svg(g.id)) + (g.tag ? '<span class="gtag">' + esc(g.tag) + "</span>" : "") + '</div><div class="gbody"><h3>' + esc(g.name) + "</h3><p>" + esc(g.line) + '</p><ul class="gmeta"><li>' + esc(g.players) + "</li><li>" + esc(g.time) + '</li></ul><div class="gfoot"><span>From <b>$' + g.from + '</b></span><span class="btn sm">Personalize</span></div></div></a>';
+  // Foto de producto si ya existe; si no, el dibujo del juego.
+  function picture(id, big) {
+    if (!hasPhoto(id)) return Art.svg(id);
+    var src = "img/producto-" + id;
+    return big ? '<img src="' + src + '.jpg" srcset="' + src + "-750.jpg 750w, " + src + '.jpg 1200w" sizes="(min-width:760px) 540px, 100vw" width="1200" height="1500" alt="">'
+      : '<img alt="" loading="lazy" src="' + src + '-750.jpg">';
   }
 
-  function grid(exclude) {
-    var el = $("gameGrid"); if (!el) return;
-    el.innerHTML = window.GAMES.filter(function (g) { return g.id !== exclude; }).map(gameCard).join("");
+  function gameCard(g) {
+    var sale = Price.onSale(g.id), tag = sale ? "20% off this week" : g.tag;
+    return '<a class="gcard" href="' + g.url + '" data-game="' + g.id + '"><div class="gart">' + picture(g.id) + (tag ? '<span class="gtag' + (sale ? " sale" : "") + '">' + esc(tag) + "</span>" : "") + '</div><div class="gbody"><h3>' + esc(g.name) + "</h3><p>" + esc(g.line) + '</p><ul class="gmeta"><li>' + esc(g.players) + "</li><li>" + esc(g.age) + '</li></ul><div class="gfoot"><span>From <b>$' + Price.now(g.id, g.from) + '</b></span><span class="btn sm">Personalize</span></div></div></a>';
+  }
+
+  // Hasta 3 juegos: primero los de la misma categoría. Los de pareja no se mezclan con los de familia.
+  function grid(current) {
+    var el = $("gameGrid"), me = current && window.GAMES.byId(current); if (!el || !me) return;
+    var rest = window.GAMES.filter(function (g) { return g.id !== current && (g.cat === me.cat || (g.cat !== "couples" && me.cat !== "couples")); });
+    rest.sort(function (a, b) { return (b.cat === me.cat) - (a.cat === me.cat); });
+    el.innerHTML = rest.slice(0, 3).map(gameCard).join("");
+  }
+
+  function promo() {
+    var o = Price.offer(), land = document.querySelector(".landing"); if (!land) return;
+    // Sin juego de la semana, la barra cuenta el descuento por cantidad.
+    if (!o) { land.insertAdjacentHTML("afterbegin", '<a class="promo" href="index.html#games"><span><b>More games, better price</b></span> <span>' + Price.rule + "</span></a>"); return; }
+    var g = window.GAMES.byId(o.game);
+    land.insertAdjacentHTML("afterbegin", '<a class="promo" href="' + g.url + '"><span><b>Game of the week: 20% off ' + esc(g.name) + "</b></span> <span>" + Price.ends() + "</span></a>");
+  }
+
+  // Link al carrito en la barra de arriba, con la cantidad de juegos.
+  function cartLink() {
+    var nav = document.querySelector(".nav"), n = Cart.count(); if (!nav) return;
+    var a = nav.querySelector(".cartlink") || nav.appendChild(document.createElement("a"));
+    a.className = "cartlink"; a.href = Cart.url(); a.setAttribute("aria-label", "Cart, " + (n === 1 ? "1 game" : n + " games"));
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>' + (n ? "<b>" + n + "</b>" : "");
+  }
+
+  // data-price y data-second llevan el precio normal; acá se les aplica la oferta o el descuento de la segunda copia.
+  function prices(game) {
+    all("[data-price]").forEach(function (el) { el.textContent = "$" + Price.now(game, +el.getAttribute("data-price")); });
+    all("[data-second]").forEach(function (el) { el.textContent = "$" + Price.second(+el.getAttribute("data-second")); });
+    if (game && Price.onSale(game)) all("[data-sale]").forEach(function (el) { el.textContent = "20% off this week. " + Price.ends() + "."; el.hidden = false; });
   }
 
   function arts() {
-    [].slice.call(document.querySelectorAll("[data-art]")).forEach(function (el) { el.innerHTML = Art.svg(el.getAttribute("data-art")); });
-    [].slice.call(document.querySelectorAll("[data-av]")).forEach(function (el) { el.innerHTML = '<img alt="" src="' + F[+el.getAttribute("data-av")].src + '">'; });
-    [].slice.call(document.querySelectorAll("[data-group]")).forEach(function (el) { el.innerHTML = Avatars.groupSVG(+el.getAttribute("data-group"), 4); });
+    all("[data-art]").forEach(function (el) {
+      var id = el.getAttribute("data-art");
+      el.innerHTML = picture(id, true) + (hasPhoto(id) ? "<small>Illustration</small>" : "");
+      if (hasPhoto(id)) el.className = "shot";
+    });
+    all("[data-av]").forEach(function (el) { el.innerHTML = Avatars.real(+el.getAttribute("data-av")); });
+    all("[data-group]").forEach(function (el) { el.innerHTML = Avatars.real(+el.getAttribute("data-group"), true); });
   }
 
   function sticky() {
@@ -29,14 +69,15 @@
 
   function init(o) {
     o = o || {};
+    promo();
+    cartLink();
     arts();
+    prices(o.game);
     grid(o.game);
     sticky();
-    if (o.onStart) {
-      [].slice.call(document.querySelectorAll("[data-start]")).concat($("ctaStart") ? [$("ctaStart")] : []).forEach(function (b) { b.onclick = o.onStart; });
-    }
-    var y = $("year"); if (y) y.textContent = new Date().getFullYear();
+    if (o.onStart) all("[data-start]").concat($("ctaStart") ? [$("ctaStart")] : []).forEach(function (b) { b.onclick = o.onStart; });
   }
 
-  window.Landing = { init: init, gameCard: gameCard };
+  window.addEventListener("pageshow", function (e) { if (e.persisted) cartLink(); });
+  window.Landing = { init: init, cartLink: cartLink, gameCard: gameCard, picture: picture, hasPhoto: hasPhoto, esc: esc };
 })();

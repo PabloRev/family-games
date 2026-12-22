@@ -27,6 +27,7 @@
     preview_generated: "PreviewGenerated",
     view_item_list: "ViewGameList",
     select_item: "SelectGame",
+    view_cart: "ViewCart",
   };
 
   function cookie(name) {

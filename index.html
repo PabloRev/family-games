@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>family games | Card and board games made from your family</title>
-<meta name="description" content="Card and board games made from your own family photos and stories. Pick a game and see a sample before you pay.">
+<meta name="description" content="Card games, board games and puzzles made from your own photos and stories. Pick a game and see a sample before you pay.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;800&display=swap">
 <link rel="stylesheet" href="css/site.css">
 <script src="js/config.js"></script>
@@ -15,24 +15,30 @@
 <main>
 <section class="landing">
   <header class="nav"><a class="logo" href="index.html">family games</a><nav class="links"><a href="index.html#games">Games</a><a href="index.html#how">How it works</a></nav></header>
-  <div class="hero">
+  <div class="carousel" id="carousel" role="region" aria-roledescription="carousel" aria-label="Featured games">
+    <div class="track" id="track">
+    <div class="slide hero" role="group">
     <div class="hero-copy">
       <h1>Make your family the stars of <span class="u">game night<svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6C25 1 70 1 99 5 70 4 30 5 1 8z" fill="#d94e18"/></svg></span></h1>
-      <p class="lead">Card and board games made from your photos and stories.</p>
+      <p class="lead">Games made from your photos and stories.</p>
       <a class="btn" id="ctaStart" href="#games">Choose your game</a>
     </div>
-    <div class="shot"><img src="img/producto-mesa.jpg" srcset="img/producto-mesa-750.jpg 750w, img/producto-mesa.jpg 1200w" sizes="(min-width:760px) 540px, 100vw" width="1200" height="1500" alt="Four standing cards with 3D family characters, a deck of cards and an orange box"><small>Illustration of our Who's Who game</small></div>
+    <div class="shot"><img src="img/producto-whos-who.jpg" srcset="img/producto-whos-who-750.jpg 750w, img/producto-whos-who.jpg 1200w" sizes="(min-width:760px) 540px, 100vw" width="1200" height="1500" alt="Four standing cards with 3D family characters, a deck of cards and an orange box"><small>Illustration</small></div>
+  </div>
+    </div>
+    <div class="car-nav" id="carNav" hidden><button type="button" id="carPrev" aria-label="Previous slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="dots" id="dots"></div><button type="button" id="carNext" aria-label="Next slide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><button type="button" id="carPause"><svg class="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><svg class="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></button></div>
   </div>
   <p class="strip">See a sample before you pay</p>
   <div class="band cream" id="games">
     <h2>Our games</h2>
-    <p class="intro">Pick one to start</p>
-    <div class="ggrid" id="gameGrid"></div>
+    <nav class="catnav" id="catNav" aria-label="Game categories"></nav>
+    <div class="shelves" id="shelves"></div>
   </div>
+  <div class="band peach pack" id="pack" hidden></div>
   <div class="band mint" id="how">
     <h2>Just 3 simple steps</h2>
     <p class="intro">About 5 minutes on your phone</p>
-    <ol class="steps"><li class="step"><div class="scene" aria-hidden="true"><div><div class="row plain">Who&#39;s Who</div><div class="row plain">Timeline</div></div></div><div class="top"><span class="n">1</span><b>Pick a game</b></div><p>Four to choose from.</p></li><li class="step"><div class="scene" aria-hidden="true"><img src="img/marta-foto.jpg" alt=""><img src="img/lu-foto.jpg" alt=""><img src="img/joaquin-foto.jpg" alt=""></div><div class="top"><span class="n">2</span><b>Add photos and names</b></div><p>Then see a sample.</p></li><li class="step"><div class="scene" aria-hidden="true"><div class="boxmock"><div class="bs">Family game</div><div class="bt">The Fergusons</div></div></div><div class="top"><span class="n">3</span><b>Play together</b></div><p>We print it and ship it to your door.</p></li></ol>
+    <ol class="steps"><li class="step"><div class="scene" aria-hidden="true"><div><div class="row plain">Who&#39;s Who</div><div class="row plain">Timeline</div></div></div><div class="top"><span class="n">1</span><b>Pick a game</b></div><p>For family, kids or couples.</p></li><li class="step"><div class="scene" aria-hidden="true"><img src="img/marta-foto.jpg" alt=""><img src="img/lu-foto.jpg" alt=""><img src="img/joaquin-foto.jpg" alt=""></div><div class="top"><span class="n">2</span><b>Add photos and names</b></div><p>Then see a sample.</p></li><li class="step"><div class="scene" aria-hidden="true"><div class="boxmock"><div class="bs">Family game</div><div class="bt">The Fergusons</div></div></div><div class="top"><span class="n">3</span><b>Play together</b></div><p>We print it and ship it to your door.</p></li></ol>
     <a class="btn" href="#games">Choose your game</a>
   </div>
   <div class="band peach">
@@ -42,14 +48,14 @@
   <div class="band">
     <h2>What you get</h2>
     <div class="made">
-      <div><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="13" height="16" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h10"/></svg></span><b>Thick playing cards</b><small>Smooth finish, rounded corners</small></div>
+      <div><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="13" height="16" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h10"/></svg></span><b>Thick cards</b><small>Smooth finish, rounded corners</small></div>
       <div><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg></span><b>Sturdy printed box</b><small>With your family name</small></div>
       <div><span><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 8h.01M16 16h.01M12 12h.01M16 8h.01M8 16h.01"/></svg></span><b>Real game pieces</b><small>Stands, pawns and dice</small></div>
     </div>
   </div>
   <div class="band faq">
     <h2>Questions</h2>
-    <details><summary>How long does it take?</summary><p>About 5 minutes to make. Then we print it and ship it.</p></details><details><summary>Which game should I pick?</summary><p>Who's Who for young kids, Timeline and Trivia for all ages, the board game for big family nights.</p></details><details><summary>Do I see it before I pay?</summary><p>You see a sample. The rest is a surprise in the box.</p></details><details><summary>What happens to my photos?</summary><p>Used only for your game. Deleted 30 days after delivery.</p></details><details><summary>Can I fix something?</summary><p>Yes. You check every name before you pay.</p></details>
+    <details><summary>How long does it take?</summary><p>About 5 minutes to make. Then we print it and ship it.</p></details><details><summary>Which game should I pick?</summary><p>Family Match for ages 3 and up. Who's Who from age 5. Timeline and Trivia for all ages. Board games for big family nights.</p></details><details><summary>Do I see it before I pay?</summary><p>You see a sample. The rest is a surprise in the box.</p></details><details><summary>What happens to my photos?</summary><p>Used only for your game. Deleted 30 days after delivery.</p></details><details><summary>Can I fix something?</summary><p>Yes. You check every name before you pay.</p></details>
   </div>
   <div class="closing">
     <h2>Ready for game night?</h2>
@@ -61,6 +67,10 @@
 </main>
 <script src="js/avatars.js"></script>
 <script src="js/games.js"></script>
+<script src="js/precios.js"></script>
+<script src="js/crops.js"></script>
+<script src="js/carrito.js"></script>
+<script src="js/fotos.js"></script>
 <script src="js/art.js"></script>
 <script src="js/landing.js"></script>
 <script src="js/home.js"></script>

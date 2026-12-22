@@ -1,16 +1,74 @@
-// Tienda principal: grilla de juegos, botones que bajan a la grilla y medición de la lista de productos.
+// Tienda principal: carrusel, juegos por categoría y medición de la lista de productos.
 (function () {
-  Landing.init({ game: null });
-  function toGames(e) { if (e) e.preventDefault(); document.getElementById("games").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
-  [].slice.call(document.querySelectorAll('[data-go="#games"]')).forEach(function (b) { b.onclick = toGames; });
-  var T = window.Track;
-  if (!T) return;
-  var list = window.GAMES.map(function (g, i) { return { item_id: g.sku, item_name: g.name, price: g.from, index: i, item_list_name: "Our games" }; });
-  T.track("view_item_list", { item_list_name: "Our games", items: list });
-  [].slice.call(document.querySelectorAll(".gcard")).forEach(function (a) {
-    a.addEventListener("click", function () {
-      var g = window.GAMES.byId(a.getAttribute("data-game"));
-      T.track("select_item", { item_list_name: "Our games", items: [{ item_id: g.sku, item_name: g.name, price: g.from }] });
+  var T = window.Track || { track: function () {} }, esc = Landing.esc, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function $(id) { return document.getElementById(id); }
+  function all(sel, el) { return [].slice.call((el || document).querySelectorAll(sel)); }
+
+  // El primer cartel está escrito en index.html: carga al instante y se lee sin JavaScript.
+  var SLIDES = [
+    { game: "match", title: "Their first game, full of faces they know", text: "12 family photos. 24 matching cards." },
+    { game: "puzzle", title: "Your best photo, now a puzzle", text: "Pick 24 or 48 big square pieces." },
+    { game: "goose", title: "Your funniest stories, on one board", text: "Dad burned the pancakes. Go back 2." },
+    { game: "jealous", title: "How well do you know your partner?", text: "A card game for couples. Ages 18+." },
+  ];
+  function build() {
+    $("track").insertAdjacentHTML("beforeend", SLIDES.map(function (s) {
+      var g = window.GAMES.byId(s.game), photo = Landing.hasPhoto(s.game);
+      return '<div class="slide hero" role="group"><div class="hero-copy"><h2>' + esc(s.title) + '</h2><p class="lead">' + esc(s.text) + '</p><a class="btn" href="' + g.url + '">Make it from $' + Price.now(g.id, g.from) + '</a></div><div class="' + (photo ? "shot" : "hero-art") + '">' + Landing.picture(s.game, true).replace("<img ", '<img loading="lazy" ') + (photo ? "<small>Illustration</small>" : "") + "</div></div>";
+    }).join(""));
+  }
+
+  function carousel() {
+    var track = $("track"), slides = all(".slide", track), dots = $("dots"), pause = $("carPause"), at = 0, goal = null, timer = null, stopped = calm;
+    slides.forEach(function (s, i) {
+      s.setAttribute("aria-label", i + 1 + " of " + slides.length);
+      s.setAttribute("aria-roledescription", "slide");
+      var d = document.createElement("button"); d.type = "button"; d.setAttribute("aria-label", "Show slide " + (i + 1)); d.onclick = function () { stop(); go(i); };
+      dots.appendChild(d);
     });
+    // Los carteles que no se ven no reciben foco.
+    function mark() { slides.forEach(function (s, i) { s.inert = i !== at; if (i === at) dots.children[i].setAttribute("aria-current", "true"); else dots.children[i].removeAttribute("aria-current"); }); }
+    function go(i) { at = goal = (i + slides.length) % slides.length; mark(); track.scrollTo({ left: slides[at].offsetLeft, behavior: calm ? "auto" : "smooth" }); }
+    function draw() { pause.setAttribute("aria-label", stopped ? "Play slides" : "Pause slides"); pause.classList.toggle("off", stopped); }
+    function stop() { stopped = true; clearInterval(timer); draw(); }
+    function play() { stopped = false; clearInterval(timer); timer = setInterval(function () { if (!document.hidden && !held && track.getBoundingClientRect().bottom > 0) go(at + 1); }, 6000); draw(); }
+    var held = false, settle, box = $("carousel");
+    box.addEventListener("mouseenter", function () { held = true; }); box.addEventListener("mouseleave", function () { held = false; });
+    box.addEventListener("focusin", function () { held = true; }); box.addEventListener("focusout", function () { held = false; });
+    ["pointerdown", "touchstart", "wheel"].forEach(function (ev) { track.addEventListener(ev, function () { goal = null; stop(); }, { passive: true }); });
+    // Con botones manda el destino elegido. Al deslizar con el dedo, el cartel activo se decide cuando el movimiento termina.
+    track.addEventListener("scroll", function () { clearTimeout(settle); settle = setTimeout(function () { var i = Math.round(track.scrollLeft / track.clientWidth); if (goal !== null) { if (i === goal) goal = null; return; } if (i !== at && slides[i]) { at = i; mark(); } }, 160); }, { passive: true });
+    window.addEventListener("resize", function () { track.scrollTo({ left: slides[at].offsetLeft, behavior: "instant" }); });
+    $("carPrev").onclick = function () { stop(); go(at - 1); };
+    $("carNext").onclick = function () { stop(); go(at + 1); };
+    pause.onclick = function () { if (stopped) play(); else stop(); };
+    $("carNav").hidden = false;
+    mark(); if (stopped) draw(); else play();
+  }
+
+  function shelves() {
+    $("shelves").innerHTML = window.CATEGORIES.map(function (c) {
+      return '<section class="shelf" id="' + c.id + '"><h3>' + esc(c.name) + "</h3><p>" + esc(c.line) + '</p><div class="ggrid">' + window.GAMES.filter(function (g) { return g.cat === c.id; }).map(Landing.gameCard).join("") + "</div></section>";
+    }).join("");
+    $("catNav").innerHTML = window.CATEGORIES.map(function (c) { return '<a class="chip" href="#' + c.id + '">' + esc(c.name) + "</a>"; }).join("");
+  }
+
+  function pack() {
+    var gs = window.PACK.map(function (id) { return window.GAMES.byId(id); }), p = Price.cart(gs.map(function (g) { return { game: g.id, price: window.SKUS[g.sku].price }; }));
+    $("pack").innerHTML = '<h2>Family Game Night</h2><p class="intro">All 4 games, made from the same family.</p><ul class="packpics">' + gs.map(function (g) { return '<li><div aria-hidden="true">' + Landing.picture(g.id) + "</div>" + esc(g.name) + "</li>"; }).join("") + '</ul><p class="packprice"><b>$' + p.total + "</b> You save $" + p.saved + '</p><button type="button" class="btn" id="packGo">Start the pack</button><p class="muted">You make one game at a time. Stop whenever you want.</p>';
+    $("pack").hidden = false;
+    $("packGo").onclick = function () {
+      var next = gs.filter(function (g) { return !Cart.has(g.id); })[0]; Cart.pack(true);
+      location.href = next ? next.url + Cart.demo() + "#name" : Cart.url();
+    };
+  }
+
+  build(); shelves(); pack(); Landing.init({ game: null }); carousel();
+  if (location.hash && $(location.hash.slice(1))) $(location.hash.slice(1)).scrollIntoView();
+
+  function item(g, i) { return { item_id: g.sku, item_name: g.name, price: Price.now(g.id, g.from), index: i, item_list_name: "Our games" }; }
+  T.track("view_item_list", { item_list_name: "Our games", items: window.GAMES.map(item) });
+  all(".gcard").forEach(function (a) {
+    a.addEventListener("click", function () { T.track("select_item", { item_list_name: "Our games", items: [item(window.GAMES.byId(a.getAttribute("data-game")))] }); });
   });
 })();

@@ -9,11 +9,11 @@
     return Avatars.make(t).replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">', '<svg x="' + x + '" y="' + y + '" width="' + w + '" height="' + w + '" viewBox="0 0 200 200">');
   }
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
-  function shadow() { return '<defs><filter id="sh' + n + '" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#1b1f3b" flood-opacity=".22"/></filter></defs>'; }
+  function shadow() { n++; return '<defs><filter id="sh' + n + '" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#1b1f3b" flood-opacity=".22"/></filter></defs>'; }
   // Carta con avatar y nombre o año abajo.
   function card(x, y, w, rot, k, label, color) {
-    var h = w * 1.32, id = "sh" + n;
-    var out = shadow() + '<g transform="rotate(' + rot + " " + (x + w / 2) + " " + (y + h / 2) + ')" filter="url(#' + id + ')">';
+    var h = w * 1.32, defs = shadow(), id = "sh" + n;
+    var out = defs + '<g transform="rotate(' + rot + " " + (x + w / 2) + " " + (y + h / 2) + ')" filter="url(#' + id + ')">';
     out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + w * 0.09 + '" fill="#fff"/>';
     out += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + w * 0.07 + '" rx="' + w * 0.04 + '" fill="' + (color || "#f4662b") + '"/>';
     out += av(k, x + w * 0.07, y + w * 0.12, w * 0.86);
@@ -33,6 +33,11 @@
     // ids de los avatares de la foto grupal no se repiten porque groupSVG usa seed + índice.
     return shadow() + '<g transform="rotate(' + rot + " " + (x + w / 2) + " " + (y + h / 2) + ')" filter="url(#sh' + n + ')"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="10" fill="#fff"/>' + s + "</g>";
   }
+
+  function tile(x, y, w, rot, color, inner) { return shadow() + '<g transform="rotate(' + rot + " " + (x + w / 2) + " " + (y + w / 2) + ')"><rect filter="url(#sh' + n + ')" x="' + x + '" y="' + y + '" width="' + w + '" height="' + w + '" rx="' + Math.min(14, w * 0.14) + '" fill="' + color + '"/>' + inner + "</g>"; }
+  function tall(x, y, rot, color, inner) { return shadow() + '<g transform="rotate(' + rot + " " + (x + 55) + " " + (y + 80) + ')"><rect filter="url(#sh' + n + ')" x="' + x + '" y="' + y + '" width="110" height="160" rx="13" fill="' + color + '"/>' + inner + "</g>"; }
+  function disc(cx, cy, r, k, color) { var id = "d" + n; return '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r + 3) + '" fill="' + color + '"/><clipPath id="' + id + '"><circle cx="' + cx + '" cy="' + cy + '" r="' + (r - 1) + '"/></clipPath><g clip-path="url(#' + id + ')">' + av(k, cx - r, cy - r, r * 2) + "</g>"; }
+  function dice(x, y, rot) { return tile(x - 20, y - 20, 40, rot, "#fff", [[-9, -9], [0, 0], [9, 9]].map(function (p) { return '<circle cx="' + (x + p[0]) + '" cy="' + (y + p[1]) + '" r="4" fill="#1b1f3b"/>'; }).join("")); }
 
   var ART = {
     "whos-who": function () {
@@ -75,6 +80,70 @@
       out += av(4, 18, 168, 76) + av(5, 306, 30, 76);
       out += shadow() + '<g filter="url(#sh' + n + ')" transform="rotate(12 340 236)"><rect x="318" y="214" width="44" height="44" rx="9" fill="#fff"/><circle cx="330" cy="226" r="4" fill="#1b1f3b"/><circle cx="350" cy="246" r="4" fill="#1b1f3b"/><circle cx="340" cy="236" r="4" fill="#1b1f3b"/></g>';
       return wrap(out);
+    },
+    match: function () {
+      var out = bg("#e6f7ee"), k = [0, -1, 4, -1, 4, -1, -1, 0];
+      k.forEach(function (f, i) {
+        var x = 36 + (i % 4) * 84, y = 58 + Math.floor(i / 4) * 92, r = [-4, 3, -2, 5, 4, -3, 2, -5][i];
+        if (f >= 0) out += tile(x, y, 76, r, "#fff", av(f, x + 5, y + 5, 66));
+        else out += tile(x, y, 76, r, "#f4662b", '<text x="' + (x + 38) + '" y="' + (y + 51) + '" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="36" fill="#fff" opacity=".85">?</text>');
+      });
+      return wrap(out);
+    },
+    tictactoe: function () {
+      var out = bg("#eaf4ff") + tile(80, 30, 240, -3, "#fff", ""), at = [[0, 0, 0], [1, 4, 1], [2, 5, 0], [4, 2, 0], [6, 3, 1], [8, 0, 0]];
+      for (var i = 0; i < 9; i++) out += '<rect x="' + (91 + (i % 3) * 75) + '" y="' + (41 + Math.floor(i / 3) * 75) + '" width="69" height="69" rx="10" fill="#fbe9dd" transform="rotate(-3 200 150)"/>';
+      at.forEach(function (a) { out += disc(126 + (a[0] % 3) * 75, 76 + Math.floor(a[0] / 3) * 75, 29, a[1], a[2] ? "#2d6bff" : "#e8541c"); });
+      return wrap(out + disc(40, 240, 26, 6, "#2d6bff") + disc(362, 236, 26, 7, "#e8541c"));
+    },
+    four: function () {
+      var out = bg("#fff6d6") + shadow() + '<g filter="url(#sh' + n + ')"><rect x="42" y="20" width="316" height="260" rx="18" fill="#fff"/></g>';
+      var on = { 35: [0, 0], 36: [1, 1], 37: [4, 0], 38: [5, 0], 39: [2, 1], 30: [3, 1], 31: [0, 0], 24: [5, 0], 29: [7, 1], 23: [2, 1], 32: [6, 1], 17: [4, 0] };
+      for (var i = 0; i < 42; i++) {
+        var x = 74 + (i % 7) * 42, y = 43 + Math.floor(i / 7) * 43;
+        out += on[i] ? disc(x, y, 18, on[i][0], on[i][1] ? "#2d6bff" : "#e8541c") : '<circle cx="' + x + '" cy="' + y + '" r="18" fill="#f1e4da"/>';
+      }
+      return wrap(out);
+    },
+    puzzle: function () {
+      var out = bg("#eaf4ff"), w = 288, s = 48, x0 = 56, y0 = 30, id = "pz" + n++;
+      var pic = Avatars.groupSVG(3, 6).replace('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">', '<svg x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="192" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">');
+      out += shadow() + '<g filter="url(#sh' + n + ')"><rect x="' + (x0 - 5) + '" y="' + (y0 - 5) + '" width="' + (w + 10) + '" height="202" rx="8" fill="#fff"/>' + pic + "</g>";
+      out += '<g id="' + id + '" stroke="#fff" stroke-width="3">';
+      for (var i = 1; i < 6; i++) out += '<path d="M' + (x0 + i * s) + " " + y0 + 'v192"/>';
+      for (i = 1; i < 4; i++) out += '<path d="M' + x0 + " " + (y0 + i * s) + 'h288"/>';
+      out += '</g><rect x="' + (x0 + 240) + '" y="' + (y0 + 144) + '" width="48" height="48" fill="#d8e6f5"/><rect x="' + (x0 + 48) + '" y="' + (y0 + 144) + '" width="48" height="48" fill="#d8e6f5"/>';
+      return wrap(out + tile(300, 236, 48, 12, "#ffd6c2", "") + tile(110, 240, 48, -14, "#c9f1ee", ""));
+    },
+    goose: function () {
+      var out = bg("#e6f7ee") + tile(74, 14, 262, -3, "#fff", ""), cols = ["#f4662b", "#2d6bff", "#ffb800", "#19a974", "#ef3e6b", "#8b5cf6"], faces = { 4: 0, 13: 4, 22: 5, 33: 3 };
+      // Puntos a la misma distancia sobre un espiral, de afuera hacia el centro.
+      for (var i = 0, a = 2.4, pts = []; i < 44; i++) { var r = 118 - (a - 2.4) * 5.2; pts.push([205 + Math.cos(a) * r, 145 + Math.sin(a) * r]); a += 24.5 / r; }
+      pts.forEach(function (q, i) { if (faces[i] === undefined) out += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="10" fill="' + cols[i % 6] + '"/>'; });
+      Object.keys(faces).forEach(function (i) { out += disc(pts[i][0], pts[i][1], 18, faces[i], "#e8541c"); });
+      return wrap(out + dice(346, 226, 12));
+    },
+    ludo: function () {
+      var out = bg("#fff6d6") + tile(72, 14, 264, 0, "#fff", ""), c = ["#e8541c", "#2d6bff", "#19a974", "#ffb800"], s = 16;
+      [[82, 24], [230, 24], [82, 172], [230, 172]].forEach(function (p, i) { out += '<rect x="' + p[0] + '" y="' + p[1] + '" width="96" height="96" rx="12" fill="' + c[i] + '"/>' + disc(p[0] + 48, p[1] + 48, 36, [0, 3, 4, 5][i], "#fff"); });
+      for (var i = 0; i < 6; i++) for (var j = 0; j < 3; j++) {
+        var mid = j === 1 && i > 0;
+        [[180 + j * s, 24 + i * s, 0], [276 + i * s - 50, 122 + j * s, 1], [180 + j * s, 172 + i * s, 3], [82 + i * s, 122 + j * s, 2]].forEach(function (q) {
+          out += '<rect x="' + q[0] + '" y="' + q[1] + '" width="14" height="14" rx="3" fill="' + (mid ? c[q[2]] : "#f1e4da") + '"/>';
+        });
+      }
+      return wrap(out + '<rect x="181" y="122" width="44" height="46" rx="8" fill="#1b1f3b"/>' + dice(350, 228, -10));
+    },
+    spicy: function () {
+      var heart = "M0 26C-34 2-30-24-13-26-4-27 0-19 0-15 0-19 4-27 13-26 30-24 34 2 0 26z";
+      var out = bg("#ffe3e3") + tall(66, 58, -9, "#fff", '<path d="' + heart + '" fill="#d6294b" transform="translate(121 138) scale(1.35)"/>');
+      out += tall(146, 42, 0, "#d6294b", '<path d="M0-34c14 16 24 26 24 42A24 24 0 0 1-24 8c0-9 5-15 10-20 1 8 5 11 8 11 3-11-1-22 6-33z" fill="#fff" transform="translate(201 126) scale(1.25)"/>');
+      return wrap(out + tall(226, 58, 9, "#fff", '<text x="281" y="146" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="28" fill="#d6294b">Dare</text>'));
+    },
+    jealous: function () {
+      var out = bg("#e2f3ea") + tall(76, 48, -7, "#fff", '<path d="M96 146a36 36 0 0 1 72 0" transform="translate(-1 0)" fill="none" stroke="#19a974" stroke-width="13"/><path d="M131 110a36 36 0 0 1 36 36" fill="none" stroke="#e8541c" stroke-width="13"/><path d="M131 146l20-22" stroke="#1b1f3b" stroke-width="6" stroke-linecap="round"/>');
+      out += tall(186, 40, 5, "#19a974", '<text x="241" y="146" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="600" font-size="76" fill="#fff">7</text>');
+      return wrap(out + '<text x="318" y="250" font-family="Fredoka,sans-serif" font-weight="600" font-size="26" fill="#11785a">of 10</text>');
     },
     home: function () {
       var out = bg();
