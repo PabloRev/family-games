@@ -2,7 +2,7 @@
 // La usan la página de cada juego (con la familia inventada) y el último paso antes de pagar (con lo del cliente).
 // Muestra.html(juego, { open, family, names, qs })   open: [{ img, img2, text, label, team, svg }], como máximo 4
 // Muestra.demo(juego)   los datos de la familia inventada
-// Los rompecabezas y How Jealous dibujan la suya en flow.js y pareja.js.
+// Los rompecabezas, How Jealous y Spicy dibujan la suya en flow.js y pareja.js.
 (function () {
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function im(src) { return '<img alt="" src="' + esc(src) + '">'; }
@@ -125,13 +125,6 @@
     couplecards: function (o) { return '<div class="mduo"><div>' + fan(o.open.slice(0, 2).map(function (c) { return c.svg; }), "pair") + "<b>" + esc(o.names[0]) + "</b></div><div>" + fan(o.open.slice(2).map(function (c) { return c.svg; }), "pair") + "<b>" + esc(o.names[1]) + "</b></div></div>"; },
     // Una para actuar contra el reloj y tres más.
     charades: function (o) { return '<div class="mact">' + textCard(o.open[0], "", "Act it out. No words!") + '<div class="mclock" aria-hidden="true"><b>1:00</b></div><div class="mrow">' + o.open.slice(1).map(function (c) { return textCard(c); }).join("") + "</div></div>"; },
-    // Dos pilas: verdad y reto.
-    spicy: function (o) {
-      return '<div class="mtruth">' + ["Truth", "Dare"].map(function (k) {
-        var mine = o.open.filter(function (c) { return c.label === k; });
-        return '<div class="' + k.toLowerCase() + '"><b>' + k + "</b>" + (mine.length ? mine.map(function (c) { return textCard(c); }).join("") : '<div class="mtext off">' + OFF + "</div>") + "</div>";
-      }).join("") + "</div>";
-    },
     // Confesiones y manos levantadas.
     never: function (o) {
       var hand = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13V6a1.500 1.500 0 0 1 3 0v5-7a1.500 1.500 0 0 1 3 0v7-6a1.500 1.500 0 0 1 3 0v7-3a1.500 1.500 0 0 1 3 0v6c0 4-2.500 7-6.500 7-3 0-4.700-1.300-6-3.600L4 14.500a1.500 1.500 0 0 1 2.600-1.500z"/></svg>';
@@ -167,7 +160,6 @@
     crazy: function () { return np("crazy", [["7", 0, 0], ["Skip", 1, 4], ["+2", 2, 2], ["4", 3, 1]]); },
     couplecards: function () { return np("poker", [["K", "h", 0], ["A", "d", 0], ["Q", "s", 1], ["7", "c", 1]], Avatars.PAIR); },
     charades: function () { return [t("Dad looking for his keys"), t("Grandma on the phone"), t("Leo's goal dance"), t("Mom and the spider")]; },
-    spicy: function () { return [t("Alex, say the first thing you noticed about Sam.", "Truth"), t("Slow dance for one full song.", "Dare"), t("Sam, what should Alex wear more often?", "Truth"), t("Look into each other's eyes for 30 seconds.", "Dare")]; },
     never: function () { return [t("Never have I ever hidden a snack from Sam."), t("Never have I ever read Alex's messages."), t("Never have I ever kept a gift from an ex."), t("Never have I ever watched our show without Sam.")]; },
     knowme: function () { return [t("What is Alex's dream trip?"), t("Which song makes Sam sing out loud?"), t("Who was Alex's first crush?"), t("What is Sam most afraid of?")]; },
     coupons: function () { return [t("Breakfast in bed, made by Sam."), t("A long hug. No questions."), t("Movie night. Alex picks."), t("One morning to sleep late.")]; },
