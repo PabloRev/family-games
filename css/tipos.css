@@ -1,42 +1,36 @@
 /* Un color por tipo de juego. Va en las landings y en la página de cada juego. Cada paleta cambia solo las variables; el resto del diseño sale de site.css.
    --a y --b son el degradado de la portada y el cierre. --on es el texto que va encima.
-   --mark es lo que marca una elección: en niños es más oscuro que el botón para que se vea. */
-[data-type=family]{--brand:#1f5fbf;--deep:#17458c;--peach:#e1edfb;--cream:#f3f8fe;--mint:#e4f1fa;--card:#fff;--line:#bfd6f1;--tint:#d6e6f9;--a:#173f86;--b:#2f6fc7;--on:#fff;--u:#9cc8ff;--mark:#1f5fbf}
-[data-type=couples]{--brand:#c62a1b;--deep:#9c1f14;--peach:#ffe3d4;--cream:#fff4ec;--mint:#ffebdc;--card:#fff;--line:#f3c3ad;--tint:#ffd8c2;--a:#a3141c;--b:#cf4a0c;--on:#fff;--u:#ffb52e;--mark:#c62a1b}
-[data-type=kids]{--brand:#ffb32c;--deep:#8a4700;--peach:#fff0c4;--cream:#fffaea;--mint:#ffecd2;--card:#fff;--line:#f3d58c;--tint:#ffe6a8;--a:#ffdc66;--b:#ffb765;--on:#2e2b33;--u:#fff;--mark:#8a4700}
-[data-type=puzzles]{--brand:#1f7a4d;--deep:#155c39;--peach:#dff2e5;--cream:#f3faf4;--mint:#e6f5ea;--card:#fff;--line:#b9ddc6;--tint:#d0ebd9;--a:#125236;--b:#2a8053;--on:#fff;--u:#a9e5c1;--mark:#1f7a4d}
+   Todo es pastel, así que el texto encima va oscuro. --mark es el borde y lo que marca una elección: más oscuro para que se vea. */
+[data-type=family]{--brand:#c3dbf8;--deep:#1d4a86;--peach:#e8f1fc;--cream:#f6fafe;--mint:#ebf4fc;--card:#fff;--line:#c9dcf2;--tint:#dceafa;--a:#c9dffa;--b:#e4f0fd;--on:#2e2b33;--u:#8dbdf2;--mark:#3b74b9}
+[data-type=couples]{--brand:#ffc9bb;--deep:#8f2a1c;--peach:#ffebe4;--cream:#fff8f5;--mint:#fff1e8;--card:#fff;--line:#f6d2c5;--tint:#ffe2d7;--a:#ffc6bb;--b:#ffe3c6;--on:#2e2b33;--u:#ff9c86;--mark:#bf4f3b}
+[data-type=kids]{--brand:#ffe5a0;--deep:#7a4a00;--peach:#fff5d8;--cream:#fffcf2;--mint:#fff3e2;--card:#fff;--line:#f1dfab;--tint:#fff0c6;--a:#fff0b3;--b:#ffdfb8;--on:#2e2b33;--u:#ffc36a;--mark:#976000}
+[data-type=puzzles]{--brand:#c0e8d0;--deep:#1c5c3c;--peach:#e7f6ed;--cream:#f6fbf8;--mint:#ecf8f1;--card:#fff;--line:#c6e4d2;--tint:#daf0e2;--a:#c4ead3;--b:#e5f6e1;--on:#2e2b33;--u:#85cda3;--mark:#2f8056}
 
 /* Lo que se imprime (cartas, tablero, caja) mantiene su color real en todos los tipos. */
-.tipo :is([data-sample],.mu,.boxmock,.duobox,.cards8,.print,.card,.c,.sq,.bcenter,.puz){--brand:#d94e18;--deep:#a8441c;--peach:#fbe9dd;--cream:#fbf4e6;--card:#fff8f4;--line:#f1d3c2}
+:is([data-sample],.mu,.boxmock,.duobox,.cards8,.print,.card,.c,.sq,.bcenter,.puz){--onb:#fff;--brand:#d94e18;--deep:#a8441c;--peach:#fbe9dd;--cream:#fbf4e6;--card:#fff8f4;--line:#f1d3c2}
 
 .tipo .logo,.tipo :is(.play,.made) span{color:var(--deep)}
 .tipo .faq summary::after{color:var(--deep)}
 .tipo .logo{padding:11px 8px}
-.tipo .btn:not(.alt,.ghost,.sm,:disabled){box-shadow:0 8px 22px rgba(46,43,51,.18)}
 .tipo .hero,.tipo .closing{background:linear-gradient(135deg,var(--a),var(--b));color:var(--on)}
 .tipo .hero .lead{color:var(--on)}
 .tipo .hero .btn,.tipo .btn.white{background:#fff;color:var(--deep)}
-.tipo .hero .u path{fill:var(--u)}
 .tipo .hero :focus-visible,.tipo .closing :focus-visible{outline-color:var(--on)}
 .tipo .strip,.tipo .scene{background:var(--tint)}
-.tipo .sticky .btn{box-shadow:none}
 .tipo :is(.pick.on,.size.on,.tier.pop,.castrow button[aria-pressed=true]){border-color:var(--mark)}
 .tipo .size.on{box-shadow:0 0 0 1px var(--mark)}
 .tipo :is(.prog-fill,.loadbar-fill,.meter-fill.short){background:var(--mark)}
 .tipo .spinner{border-top-color:var(--mark)}
 .tipo input{accent-color:var(--mark)}
-[data-type=kids].tipo :is(.btn:not(.white,.alt,.ghost,:disabled),.n,.tag.on,.chip.on,.cartlink b){color:var(--ink)}
-[data-type=kids].tipo .pick.on::after{color:var(--ink)}
-[data-type=kids].tipo .hero .btn{color:var(--deep)}
 
 /* link de la portada a la landing de cada tipo */
 .shelf>.typelink{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:-10px 0 10px;color:var(--deep);font-weight:800;text-underline-offset:3px}
-.typelink i{width:26px;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--b))}
+.typelink i{width:26px;height:8px;border-radius:9px;background:var(--u)}
 
 /* pestañas entre tipos: cada una con su color */
 .types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 10px;background:#fff}
 .types a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;border-radius:14px;color:var(--ink);font-weight:800;font-size:14px;line-height:1.1;text-decoration:none}
-.types i{width:26px;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--a),var(--b))}
+.types i{width:26px;height:8px;border-radius:9px;background:var(--u)}
 .types a[aria-current]{background:var(--peach)}
 .types a[aria-current] i{width:44px}
 .tipo .ggrid{max-width:1080px}
