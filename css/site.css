@@ -396,3 +396,6 @@ button,input,select{font-family:inherit;color:inherit}
 .legal p{margin-bottom:12px}
 .legal ul{margin:0 0 12px;padding-left:22px}
 .legal li{margin-bottom:6px}
+
+/* foto con gente: se ven las caras y las cartas */
+.shot.people img{object-position:50% 32%}
