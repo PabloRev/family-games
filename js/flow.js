@@ -10,17 +10,19 @@
   var T = window.Track || { track: function () {}, cookie: function () { return ""; }, sha256: async function () { return ""; } };
   var KEY = "flow2_" + GAME;
   var N = Studio.SAMPLE;
-  var UNIT = { board: "squares", goose: "squares", ludo: "squares", puzzle: "pieces", tictactoe: "pieces", four: "pieces", snakes: "squares", checkers: "pieces", dominoes: "pieces", jigsaw: "pieces", twosided: "pieces", coupons: "coupons" }[GAME] || "cards";
-  var TOTAL = { timeline: 54, trivia: 100, board: 24, goose: 63, ludo: 52, match: 24, tictactoe: 10, four: 42, spicy: 54, jealous: 54, cards: 54, poker: 54, crazy: 108, bingo: 54, checkers: 24, charades: 54, oldmaid: 35, gofish: 36, dominoes: 28, snakes: 100, jigsaw: 24, twosided: 24, couplecards: 54, never: 54, knowme: 54, coupons: 36 }[GAME];
+  var UNIT = { trivia: "faces", board: "squares", goose: "squares", ludo: "squares", puzzle: "pieces", tictactoe: "pieces", four: "pieces", snakes: "squares", checkers: "pieces", dominoes: "pieces", jigsaw: "pieces", twosided: "pieces", coupons: "coupons" }[GAME] || "cards";
+  var TOTAL = { timeline: 54, trivia: 54, board: 24, goose: 63, ludo: 52, match: 24, tictactoe: 10, four: 42, spicy: 54, jealous: 54, cards: 54, poker: 54, crazy: 108, bingo: 54, checkers: 24, charades: 54, oldmaid: 35, gofish: 36, dominoes: 28, snakes: 100, jigsaw: 24, twosided: 24, couplecards: 54, never: 54, knowme: 54, coupons: 36 }[GAME];
   // Juegos donde la muestra son fotos; en el resto son textos.
-  var VISUAL = ["timeline", "match", "tictactoe", "four", "cards", "poker", "crazy", "bingo", "checkers", "oldmaid", "gofish", "dominoes", "couplecards"].indexOf(GAME) >= 0;
+  var VISUAL = ["timeline", "trivia", "match", "tictactoe", "four", "cards", "poker", "crazy", "bingo", "checkers", "oldmaid", "gofish", "dominoes", "couplecards"].indexOf(GAME) >= 0;
   var DECK = ["cards", "poker", "couplecards"].indexOf(GAME) >= 0; // mazo de póker: cada palo es una persona
   var CAST = DECK || GAME === "crazy", PUZ = G.cat === "puzzles", TOLD = ["goose", "ludo", "charades", "snakes"].indexOf(GAME) >= 0;
   // Piezas cuadradas de 2 pulgadas: es lo que corta la imprenta. El encastre clásico no entra (pide 3 mm entre cortes).
   var PIECES = { 24: { cols: 6, rows: 4, size: "12 x 8 inches", tip: "Ages 4+" }, 48: { cols: 8, rows: 6, size: "16 x 12 inches", tip: "Ages 6+" } };
 
   var DECADES = ["1940s", "1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"];
-  var QUESTIONS = ["Who is always late?", "Who tells the worst jokes?", "Who is the best cook?", "Who cries at movies?", "Who is the best driver?", "Who sleeps the most?", "Who was the naughtiest kid?", "Who sings in the shower?", "Who always loses their keys?", "Who is the most competitive?", "Who gives the best hugs?", "Who takes the longest showers?", "Who would survive a zombie apocalypse?", "Who is always on their phone?", "Who is the pickiest eater?", "Who laughs the loudest?", "Who remembers every birthday?", "Who falls asleep on the couch first?", "Who has the most shoes?", "Who tells the best stories?", "Who picks the music?", "Who always wins at cards?", "Who would win a dance-off?", "Who is the bravest?", "Who knows the most random facts?", "Who is the messiest?", "Who plans the trips?", "Who calls grandma the most?", "Who starts the arguments?", "Who is the funniest?"];
+  // Trivia: las 108 preguntas viven en servidor/src/trivia.ts. Acá van solo las que se ven en la muestra y las ideas para el cliente.
+  var QUESTIONS = ["Who is always late?", "Who tells the worst jokes?"], OWN_MAX = 10;
+  var IDEAS = ["Who burned the birthday cake?", "Who got us lost on the last trip?", "Who hides the good snacks?", "Who would miss the plane?", "Who talks to the dog like a baby?", "Who picks the movie and then falls asleep?"];
   var PLACES = ["Grandma's house", "Our first home", "Favorite vacation spot", "Where Mom and Dad met", "Favorite restaurant", "The kids' school", "The park", "Where the holidays happen", "The beach or the lake", "Best road trip", "Favorite store", "The backyard"];
 
   // Anécdotas: la pista, un ejemplo y lo que pasa al caer en esa casilla.
@@ -123,10 +125,9 @@
     ],
     trivia: [
       { id: "name", type: "family" },
-      { id: "people", type: "people" },
-      { id: "q1", type: "questions", from: 0 },
-      { id: "q2", type: "questions", from: 5 },
-      { id: "q3", type: "questions", from: 10 },
+      { id: "photos", type: "photos", min: 4, ideal: 4, max: 7, title: "Add 4 to 7 faces", sub: "One close photo of each person who plays. We draw them for the vote cards." },
+      { id: "faces", type: "facenames" },
+      { id: "own", type: "own" },
       { id: "pick", type: "pick" },
       { id: "email", type: "email" },
       { id: "loading", type: "loading" },
@@ -254,7 +255,7 @@
   // Si ya hay un juego en el carrito, el mail y el apellido vienen puestos.
   function fresh() {
     var l = Cart.last(), mine = window.GAMES.byId(GAME).cat === "couples", same = l && (window.GAMES.byId(window.SKUS[l.sku].game).cat === "couples") === mine;
-    return { id: uid(), family: same && !mine ? l.family : "", photos: [], people: [], answers: {}, places: {}, memories: ["", "", ""], stories: {}, couple: ["", ""], ask: {}, out: [], place: "", adults: false, title: "", shout: "", grumpy: "", back: { text: "", src: "" }, pieces: 24, picked: [], sample: null, consent: false, email: l ? l.email : "", line: "", order: null };
+    return { id: uid(), family: same && !mine ? l.family : "", photos: [], people: [], own: [], places: {}, memories: ["", "", ""], stories: {}, couple: ["", ""], ask: {}, out: [], place: "", adults: false, title: "", shout: "", grumpy: "", back: { text: "", src: "" }, pieces: 24, picked: [], sample: null, consent: false, email: l ? l.email : "", line: "", order: null };
   }
   var st = Object.assign(fresh(), load());
   function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
@@ -299,6 +300,7 @@
     if (s.type === "family") return !!st.family.trim();
     if (s.type === "photos") return st.photos.length >= s.min;
     if (s.type === "people") return named().length >= 4;
+    if (s.type === "facenames") return facesNamed();
     if (s.type === "places") return filledPlaces() >= 8;
     if (s.type === "onephoto") return !!st.photos.length;
     if (s.type === "teams") return team("red").length > 0 && team("blue").length > 0;
@@ -378,7 +380,7 @@
     var dec = ["1970s", "1980s", "1980s", "1990s", "1990s", "2000s", "2000s", "2010s", "2010s", "2020s"];
     var out = [];
     // Mazos: los personajes 3D de la muestra. En los de pareja, siempre dos adultos.
-    if (CAST) return (GAME === "couplecards" ? Avatars.PAIR : [Avatars.realSrc(0), Avatars.realSrc(4), Avatars.realSrc(2), Avatars.realSrc(1), "img/invitado-robin.jpg", "img/invitado-jordan.jpg"]).slice(0, k).map(function (src) { return { id: uid(), src: src, decade: "", year: "", note: "", demo: true }; });
+    if (CAST || GAME === "trivia") return (GAME === "couplecards" ? Avatars.PAIR : [Avatars.realSrc(0), Avatars.realSrc(4), Avatars.realSrc(2), Avatars.realSrc(1), "img/invitado-robin.jpg", "img/invitado-jordan.jpg"]).slice(0, k).map(function (src, i) { return { id: uid(), src: src, name: GAME === "trivia" ? ["Grandma", "Jay", "Lucy", "Dad", "Aunt Jo", "Zoe"][i] : "", decade: "", year: "", note: "", demo: true }; });
     for (var i = 0; i < k; i++) {
       var d = dec[i % dec.length];
       out.push({ id: uid(), src: VISUAL && GAME !== "timeline" ? Avatars.FAMILY[i % Avatars.FAMILY.length].src : Avatars.dataUrl(Avatars.groupSVG(i, 3 + (i % 4))), decade: d, year: "", note: "", demo: true });
@@ -470,24 +472,41 @@
     draw();
   };
 
-  VIEWS.questions = function (cfg) {
-    var qs = QUESTIONS.slice(cfg.from, cfg.from + 5), people = named();
-    var page = cfg.from / 5 + 1;
-    var s = screen("Who is it?", "Tap a name. You can skip any. Part " + page + " of 3.");
-    qs.forEach(function (q, k) {
-      var qi = cfg.from + k, box = document.createElement("div"); box.className = "qbox";
-      box.innerHTML = "<b>" + esc(q) + '</b><div class="chips">' + people.map(function (p) { return '<button type="button" class="chip' + (st.answers[qi] === p.id ? " on" : "") + '">' + esc(p.name) + "</button>"; }).join("") + "</div>";
-      [].slice.call(box.querySelectorAll(".chip")).forEach(function (c, j) {
-        c.onclick = function () { st.answers[qi] = st.answers[qi] === people[j].id ? undefined : people[j].id; save(); [].slice.call(box.querySelectorAll(".chip")).forEach(function (o, m) { o.classList.toggle("on", people[m].id === st.answers[qi]); }); };
-      });
-      s.appendChild(box);
-    });
-    if (DEMO) {
-      var d = document.createElement("button"); d.type = "button"; d.className = "btn ghost"; d.id = "useDemo"; d.textContent = "Fill with sample answers";
-      d.onclick = function () { qs.forEach(function (q, k) { st.answers[cfg.from + k] = people[(cfg.from + k) % people.length].id; }); save(); go(current, false, true); };
-      s.appendChild(d);
+  // ---------- trivia: el nombre de cada cara y las preguntas propias ----------
+  function facesNamed() { return st.photos.every(function (p) { return p.name && p.name.trim(); }); }
+  function ownQuestions() { return st.own.map(function (q) { return q.trim(); }).filter(Boolean); }
+  VIEWS.facenames = function () {
+    var s = screen("Who is who?", "The name goes on the vote card."), b, list = document.createElement("div"); list.className = "names"; s.appendChild(list);
+    st.photos.forEach(function (p, i) { textRow(list, p.src, p.name, "Name " + (i + 1), 14, function (v) { p.name = v; check(); }); });
+    b = footer(s, [{ label: "Continue", id: "stepNext", onclick: next }]);
+    function check() { if (!b) return; var k = st.photos.filter(function (p) { return !(p.name && p.name.trim()); }).length; b[0].el.disabled = k > 0; b[0].el.textContent = k ? k + " more to go" : "Continue"; }
+    check();
+  };
+  VIEWS.own = function () {
+    var s = screen("Add your own questions", "Up to " + OWN_MAX + ", if you want. We write the rest."), b;
+    s.insertAdjacentHTML("beforeend", '<div class="ownlist" id="ownList"></div><p class="lab ideas" id="ideasLab">Need ideas? Tap to add.</p><div class="chips" id="ideas"></div>');
+    function draw(focus) {
+      while (st.own.length < 3) st.own.push("");
+      $("ownList").innerHTML = "";
+      st.own.forEach(function (q, i) { textRow($("ownList"), "", q, "Question " + (i + 1), 60, function (v) { st.own[i] = v; check(); }); });
+      check();
+      if (focus !== undefined) $("ownList").querySelectorAll("input")[focus].focus();
     }
-    footer(s, [{ label: "Continue", id: "stepNext", onclick: next }]);
+    function add(text) {
+      var at = st.own.findIndex(function (q) { return !q.trim(); });
+      if (at < 0) { if (st.own.length >= OWN_MAX) return -1; at = st.own.push("") - 1; }
+      st.own[at] = text; save(); return at;
+    }
+    b = footer(s, [{ label: "Skip", id: "stepNext", onclick: function () { st.own = ownQuestions(); save(); next(); } }, { label: "Add another", id: "addQuestion", cls: "alt", onclick: function () { st.own.push(""); save(); draw(st.own.length - 1); } }]);
+    function check() {
+      var left = IDEAS.filter(function (x) { return st.own.indexOf(x) < 0; }), full = ownQuestions().length >= OWN_MAX;
+      b[0].el.textContent = ownQuestions().length ? "Continue" : "Skip";
+      b[1].el.hidden = st.own.length >= OWN_MAX;
+      $("ideasLab").hidden = $("ideas").hidden = full || !left.length;
+      $("ideas").innerHTML = left.map(function (x) { return '<button type="button" class="chip">' + esc(x) + "</button>"; }).join("");
+      [].slice.call($("ideas").children).forEach(function (c, k) { c.onclick = function () { add(left[k]); draw(); }; });
+    }
+    draw();
   };
 
   function filledPlaces() { return PLACES.filter(function (p, i) { return st.places[i] && st.places[i].trim(); }).length; }
@@ -759,7 +778,6 @@
   };
 
   // ---------- muestra: 4 a la vista, el resto tapado ----------
-  function person(id) { return named().filter(function (p) { return p.id === id; })[0]; }
   // Carta de un mazo. Para elegir se ve la foto y el nombre de la carta; el diseño aparece recién en la muestra.
   function played(v, k, draw, name) {
     var p = holder(k, v); if (!p) return { id: k + v, img: "", label: name(v, k) };
@@ -779,14 +797,14 @@
       .filter(function (c) { return !c.out || st.sample && st.sample.ids.indexOf(c.id) >= 0; });
     if (GAME === "timeline") return st.photos.map(function (p) { return { id: p.id, img: p.src, label: p.year || p.decade }; });
     if (GAME === "board") return PLACES.map(function (p, i) { return { id: "p" + i, text: (st.places[i] || "").trim(), label: p }; }).filter(function (c) { return c.text; });
-    return QUESTIONS.slice(0, 15).map(function (q, i) { var a = person(st.answers[i]); return { id: "q" + i, text: q, label: a ? a.name : "" }; })
-      .sort(function (x, y) { return !x.label - !y.label; });
+    return st.photos.map(function (p) { return { id: p.id, img: p.src, label: (p.name || "").trim() }; }); // trivia
   }
   function picked() { if (PUZ) return choices(); return choices().filter(function (c) { return (st.sample ? st.sample.ids : st.picked).indexOf(c.id) >= 0; }); }
   function face(c) { return c.img2 ? '<span class="dom"><img alt="" src="' + c.img + '"><img alt="" src="' + c.img2 + '"></span>' : c.img ? '<img alt="" src="' + c.img + '">' : '<span class="txt">' + esc(c.text) + "</span>"; }
 
   VIEWS.pick = function () {
     var done = !!st.sample, b;
+    if (!done && GAME === "trivia" && choices().length === N) st.picked = choices().map(function (c) { return c.id; }); // son 4: no hay nada que elegir
     var s = done ? screen("Your sample is ready", "You picked these. The rest is a surprise in the box.")
       : screen("Pick " + N + " for your sample", "You see these " + UNIT + " before you pay. The rest is a surprise.");
     var grid = document.createElement("div"); grid.className = "picks" + (VISUAL ? "" : " words"); s.appendChild(grid);
@@ -838,28 +856,19 @@
   };
 
   function boxHtml() { return '<div class="boxmock"><div class="bs">' + esc(G.name) + '</div><div class="bt">' + esc(st.family || "Your family") + "</div></div>"; }
-  function boardHtml(open) {
-    var pos = [], at = [2, 8, 14, 20], cols = ["#d94e18", "#2f7d6b", "#b4690e", "#7a4fa3"], i;
-    for (i = 0; i < 7; i++) pos.push([1, i + 1]);
-    for (i = 1; i < 6; i++) pos.push([i + 1, 7]);
-    for (i = 6; i >= 0; i--) pos.push([7, i + 1]);
-    for (i = 5; i >= 1; i--) pos.push([i + 1, 1]);
-    return '<div class="board">' + pos.map(function (p, k) {
-      var c = open[at.indexOf(k)];
-      return '<div class="sq' + (c ? "" : " off") + '" style="grid-row:' + p[0] + ";grid-column:" + p[1] + (c ? ";--c:" + cols[at.indexOf(k)] : "") + '"><span>' + (c ? esc(c.text) : "?") + "</span></div>";
-    }).join("") + '<div class="bcenter"><small>Family board game</small><b>' + esc(st.family || "Your family") + "</b></div></div>";
-  }
   VIEWS.preview = function () {
     if (GAME === "puzzle") TOTAL = st.pieces;
     var open = picked(), rest = TOTAL - open.length;
-    var s = screen("See " + open.length + " of your " + UNIT, "The other " + rest + " are a surprise in the box.");
-    if (st.sample.draft) s.insertAdjacentHTML("beforeend", '<p class="draftnote">Draft. ' + (Duo && !st.photos[0].demo ? "Characters are not ready yet, so you see your photos." : "The final design is not ready yet.") + "</p>");
+    var s = GAME === "trivia" ? screen("One turn of your game", "Read, vote, count. The other " + (2 * TOTAL - 2) + " questions are a surprise in the box.")
+      : screen("See " + open.length + " of your " + UNIT, "The other " + rest + " are a surprise in the box.");
+    if (st.sample.draft) s.insertAdjacentHTML("beforeend", '<p class="draftnote">Draft. ' + ((Duo || GAME === "trivia") && !st.photos[0].demo ? "Characters are not ready yet, so you see your photos." : "The final design is not ready yet.") + "</p>");
     if (GAME === "jigsaw") s.insertAdjacentHTML("beforeend", Art.jigsaw(st.photos[0].src, shape(24).cols, shape(24).rows, open.map(function (c) { return c.piece; })) + '<p class="privacy">24 pieces that lock together. Finished size 8.25 x 10.5 inches.</p>');
     else if (PUZ) s.insertAdjacentHTML("beforeend", puzzleHtml(st.pieces, open.map(function (c) { return c.piece; })) + '<p class="privacy">' + st.pieces + " pieces. Finished size " + PIECES[st.pieces].size + "." + (GAME === "twosided" ? " Your secret is on the back." : "") + "</p>");
-    else s.insertAdjacentHTML("beforeend", '<div class="cards sample' + (VISUAL ? "" : " words") + '">' + open.map(function (c) {
-      if (c.draw) return '<div class="card deck">' + c.draw(st.sample.src[c.id]) + "</div>";
-      return '<div class="card' + (c.team ? " " + c.team : "") + '">' + face({ img: st.sample.src[c.id] || c.img, img2: c.img2, text: c.text }) + (c.label ? '<div class="cn">' + esc(c.label) + "</div>" : "") + "</div>";
-    }).join("") + "</div>" + (GAME === "board" ? boardHtml(open) : Duo ? Duo.extras(G.name) : '<h3 class="rest">' + rest + ' more in the box</h3><div class="cards covered">' + Studio.coveredHtml(["", "", "", "", "", "", "", ""]) + "</div>"));
+    else if (Duo) s.insertAdjacentHTML("beforeend", '<div class="cards sample words">' + open.map(function (c) { return '<div class="card deck">' + c.draw(st.sample.src[c.id]) + "</div>"; }).join("") + "</div>" + Duo.extras(G.name));
+    else s.insertAdjacentHTML("beforeend", Muestra.html(GAME, {
+      open: open.map(function (c) { return { img: st.sample.src[c.id] || c.img, img2: c.img2, text: c.text, label: c.label, team: c.team, svg: c.draw && c.draw(st.sample.src[c.id]) }; }),
+      family: st.family || "Your family", names: GAME === "ludo" ? named().map(function (p) { return p.name.trim(); }) : st.couple, qs: ownQuestions().slice(0, 1).concat(QUESTIONS.filter(function (q) { return ownQuestions().indexOf(q) < 0; })),
+    }));
     if (Duo) Pareja.fit();
     footer(s, [{ label: "Love it, continue", id: "previewNext", onclick: next }]);
     T.track("preview_generated", { faces_total: open.length, game: GAME });
@@ -869,7 +878,7 @@
   function missing() {
     var k = st.family.trim() ? 0 : 1;
     if (GAME === "timeline") return k + st.photos.filter(function (p) { return !p.decade; }).length;
-    if (GAME === "trivia") return k + st.people.filter(function (p) { return p.used && !p.name.trim(); }).length + Math.max(0, 4 - named().length);
+    if (GAME === "trivia") return k + st.photos.filter(function (p) { return !(p.name && p.name.trim()); }).length;
     if (GAME === "ludo") return k + Math.max(0, 4 - named().length) + Math.max(0, 6 - filledStories());
     if (TOLD) return k + Math.max(0, 8 - filledStories());
     if (GAME === "crazy") return k + (st.title.trim() && !badTitle(st.title) ? 0 : 1) + (st.shout.trim() && !badTitle(st.shout) ? 0 : 1);
@@ -886,23 +895,14 @@
     list.appendChild(row);
   }
   VIEWS.review = function () {
-    var s = screen({ timeline: "Check every year", trivia: "Check names and answers", board: "Check every place", ludo: "Check names and stories", goose: "Check every story", spicy: "Check your names", jealous: "Check your names", never: "Check your names", knowme: "Check your names", coupons: "Check your names", couplecards: "Check your names and cards", cards: "Check names and suits", poker: "Check names and suits", crazy: "Check your game", charades: "Check every line", snakes: "Check every story", twosided: "Check your message" }[GAME] || "Check the name on the box", "We print it exactly like this."), b;
+    var s = screen({ timeline: "Check every year", trivia: "Check names and questions", board: "Check every place", ludo: "Check names and stories", goose: "Check every story", spicy: "Check your names", jealous: "Check your names", never: "Check your names", knowme: "Check your names", coupons: "Check your names", couplecards: "Check your names and cards", cards: "Check names and suits", poker: "Check names and suits", crazy: "Check your game", charades: "Check every line", snakes: "Check every story", twosided: "Check your message" }[GAME] || "Check the name on the box", "We print it exactly like this."), b;
     function check() { if (!b) return; var m = missing(); b[0].el.disabled = m > 0; b[0].el.textContent = m ? m + (m === 1 ? " is missing" : " are missing") : st.line ? "Save changes" : "Add to cart"; }
     function group(title) { s.insertAdjacentHTML("beforeend", '<p class="lab">' + title + "</p>"); var d = document.createElement("div"); d.className = "names"; s.appendChild(d); return d; }
     textRow(group("On the box"), "", st.family, "Family name", 40, function (v) { st.family = v; check(); });
     if (GAME === "timeline") { s.insertAdjacentHTML("beforeend", '<p class="lab">On the cards</p>'); yearRows(s, check); }
     if (GAME === "trivia") {
-      var people = named(), g = group("Names");
-      people.forEach(function (p, i) { p.used = true; textRow(g, Avatars.badge(p.name, i + 1), p.name, "Name", 18, function (v) { p.name = v; check(); }); });
-      var a = group("Your answers");
-      QUESTIONS.slice(0, 15).forEach(function (q, i) {
-        if (!st.answers[i]) return;
-        var row = document.createElement("label"); row.className = "prow";
-        row.innerHTML = "<span>" + esc(q) + "</span><select>" + people.map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === st.answers[i] ? " selected" : "") + ">" + esc(p.name) + "</option>"; }).join("") + "</select>";
-        row.querySelector("select").onchange = function () { st.answers[i] = this.value; save(); };
-        a.appendChild(row);
-      });
-      if (!a.children.length) a.previousElementSibling.remove();
+      var fg = group("On the vote cards"); st.photos.forEach(function (p) { textRow(fg, st.sample.src[p.id] || p.src, p.name, "Name", 14, function (v) { p.name = v; check(); }); });
+      if (ownQuestions().length) { var qg = group("Your questions"); st.own.forEach(function (q, i) { if (q.trim()) textRow(qg, "", q, "Your question", 60, function (v) { st.own[i] = v; }); }); }
     }
     if (GAME === "ludo") { var lp = group("Players"); named().forEach(function (p, i) { textRow(lp, Avatars.badge(p.name, i + 1), p.name, "Name", 18, function (v) { p.name = v; check(); }); }); }
     if (GAME === "crazy") {
