@@ -387,3 +387,5 @@ button,input,select{font-family:inherit;color:inherit}
 .legal h1{margin-bottom:8px}
 .legal h2{font-size:23px;margin-top:32px;margin-bottom:8px}
 .legal p{margin-bottom:12px}
+.legal ul{margin:0 0 12px;padding-left:22px}
+.legal li{margin-bottom:6px}
