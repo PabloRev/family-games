@@ -20,7 +20,7 @@
       end: "Ready for date night?",
     },
     quick: {
-      tab: "Quick", url: "quick-games.html", photo: "producto-dominoes", h: 1000, at: 50, alt: "Domino pieces with family photos next to their box",
+      tab: "Quick", url: "quick-games.html", photo: "producto-gofish", h: 1000, at: 50, alt: "Go Fish cards with family photos next to their box",
       h1: "Quick games, familiar faces", lead: "Easy rules. Short rounds.", cta: "See quick games",
       strip: "See a sample before you pay", h2: "Games for a free moment", intro: "Open the box and start",
       steps: [["Pick a game", "Most take 15 minutes or less.", ["Match", "Go Fish"]], ["Add the faces you love", "Family, friends and pets.", ["marta", "lu", "joaquin"]], ["Play together", "We print it and ship it to your door.", ["Family game", "The Fergusons"]]],

@@ -36,7 +36,7 @@
   }
 
   // Qué se ofrece, en orden. Los de pareja van solo si el carrito es todo de pareja.
-  var MORE = { family: ["whos-who", "trivia", "timeline", "match", "cards", "board", "puzzle", "crazy", "gofish", "bingo"], couples: ["couplecards", "jealous", "spicy", "coupons", "knowme", "never"] };
+  var MORE = { family: ["whos-who", "trivia", "timeline", "dominoes", "match", "cards", "board", "puzzle", "crazy", "gofish", "bingo"], couples: ["couplecards", "jealous", "spicy", "coupons", "knowme", "never"] };
   function onlyCouples(a) { return a.every(function (l) { return game(window.SKUS[l.sku].game).cat === "couples"; }); }
   function moreHtml(a) {
     if (Cart.count(a) >= Cart.MAX) return '<section class="cbox"><p>Your cart is full. The limit is ' + Cart.MAX + " games per order.</p></section>";
