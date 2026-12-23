@@ -51,30 +51,44 @@
       return '<section class="shelf" id="' + c.id + '"><h3>' + esc(c.name) + "</h3><p>" + esc(c.line) + '</p><a class="typelink" data-type="' + c.id + '" href="' + c.url + '"><i></i>' + esc(c.more) + '</a><div class="ggrid">' + window.GAMES.filter(function (g) { return g.cat === c.id; }).map(Landing.gameCard).join("") + '</div><button type="button" class="btn alt" data-all="' + c.id + '" hidden></button></section>';
     }).join("");
     $("catNav").innerHTML = [{ id: "all", name: "All" }].concat(window.CATEGORIES).map(function (c) { return '<button type="button" class="chip" data-cat="' + c.id + '">' + esc(c.name) + "</button>"; }).join("");
-    all("[data-cat]").forEach(function (b) { b.onclick = function () { filter(b.getAttribute("data-cat")); $("catMsg").textContent = all(b.getAttribute("data-cat") === "all" ? ".gcard" : ".shelf:not([hidden]) .gcard").length + " games"; }; });
+    all("[data-cat]").forEach(function (b) { b.onclick = function () { choose(b.getAttribute("data-cat")); $("catMsg").textContent = all(b.getAttribute("data-cat") === "all" ? ".gcard" : ".shelf:not([hidden]) .gcard").length + " games"; }; });
     all("[data-all]").forEach(function (b) {
       b.textContent = "See all " + b.closest(".shelf").querySelectorAll(".gcard").length + " " + { family: "family games", quick: "quick games", puzzles: "puzzles", couples: "games for couples" }[b.getAttribute("data-all")];
       b.onclick = function () { var c = b.getAttribute("data-all"); document.querySelector('[data-cat="' + c + '"]').click(); $("catNav").scrollIntoView({ block: "center" }); document.querySelector('[data-cat="' + c + '"]').focus({ preventScroll: true }); };
     });
-    filter((history.state || {}).cat || "all");
+    filter((history.state || {}).cat || "all"); address(at, false);
   }
 
   // En "All" cada categoría muestra 4 juegos y un botón con el resto: en el celular, 28 juegos seguidos son demasiado.
   var FEW = 4;
-  // Muestra una categoría sin mover la página. Queda en el historial: al volver de un juego, el filtro sigue puesto.
+  // Cada tipo de juego tiene su dirección. Elegirlo acá la cambia sin recargar ni mover la página, y saca lo que es de otro tipo.
+  // Al recargar o compartir esa dirección se abre la página propia del tipo (js/tipos.js).
+  var at = "all", HOME = location.pathname, TITLE = document.title;
+  function address(cat, push) {
+    var c = window.CATEGORIES.filter(function (x) { return x.id === cat; })[0];
+    history[push ? "pushState" : "replaceState"]({ cat: cat }, "", (c ? window.shortUrl(c.url) : HOME) + location.search + (push ? "" : location.hash));
+    document.title = c ? c.name + " | TGF" : TITLE;
+  }
+  // De "All" a un tipo suma un paso al historial; entre tipos no, así "atrás" vuelve a la portada completa.
+  function choose(cat) { if (cat === at) return; var push = at === "all"; filter(cat); address(cat, push); }
+  window.addEventListener("popstate", function (e) { var s = e.state && e.state.cat; if (s) { filter(s); address(s, false); } });
+
   function filter(cat) {
+    at = cat;
+    if (cat === "all") document.body.removeAttribute("data-type"); else document.body.setAttribute("data-type", cat);
+    $("pack").hidden = cat !== "all" && cat !== "family";
+    $("moments").hidden = $("how").hidden = cat === "couples"; // sus ejemplos son de familia
     all("[data-cat]").forEach(function (b) { var on = b.getAttribute("data-cat") === cat; b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); });
     all(".shelf").forEach(function (s) { s.hidden = cat !== "all" && s.id !== cat;
       var cards = all(".gcard", s); cards.forEach(function (c, i) { c.hidden = cat === "all" && i >= FEW; });
       s.querySelector("[data-all]").hidden = cat !== "all" || cards.length <= FEW;
     });
-    history.replaceState({ cat: cat }, "");
   }
 
   function pack() {
     var gs = window.PACK.map(function (id) { return window.GAMES.byId(id); }), p = Price.cart(gs.map(function (g) { return { game: g.id, price: window.SKUS[g.sku].price }; }));
-    $("pack").innerHTML = '<h2>Family Game Night</h2><p class="intro">All 4 games, made from the same family.</p><ul class="packpics">' + gs.map(function (g) { return '<li><div aria-hidden="true">' + Landing.picture(g.id) + "</div>" + esc(g.name) + "</li>"; }).join("") + '</ul><p class="packprice"><b>$' + Math.ceil(p.total / gs.length) + " a game</b>On average, for all 4. You save $" + p.saved + '.</p><button type="button" class="btn" id="packGo">Start the pack</button><p class="muted">You make one game at a time. Stop whenever you want.</p>';
-    $("pack").hidden = false;
+    $("pack").innerHTML = '<h2>Family Game Night</h2><p class="intro">All 4 games, made from the same family.</p><ul class="packpics">' + gs.map(function (g) { return '<li><div aria-hidden="true">' + Landing.picture(g.id) + "</div>" + esc(g.name) + "</li>"; }).join("") + '</ul><p class="packprice"><span class="sr">Regular price </span><s>$' + p.list + '</s> <span class="sr">Pack price </span><b>$' + p.total + '</b><span class="save">You save $' + p.saved + "</span></p>"
+      + '<button type="button" class="btn" id="packGo">Start the pack</button><p class="muted">You make one game at a time. Stop whenever you want.</p>';
     $("packGo").onclick = function () {
       var next = gs.filter(function (g) { return !Cart.has(g.id); })[0]; Cart.pack(true);
       location.href = next ? next.url + Cart.demo() + "#name" : Cart.url();

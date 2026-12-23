@@ -10,6 +10,11 @@
   var DEBUG = /[?&]debug_events=1/.test(location.search);
   window.dataLayer = window.dataLayer || [];
 
+  // La dirección se ve sin .html: tgfgames.com/couples-games. GitHub Pages abre la misma página con y sin él.
+  // En localhost y con archivos sueltos queda como está, porque ahí no abre sin .html.
+  window.shortUrl = function (url) { return !/^http/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? url : url.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "") || "./"; };
+  if (window.shortUrl(location.pathname) !== location.pathname) history.replaceState(history.state, "", window.shortUrl(location.pathname) + location.search + location.hash);
+
   // GA4 -> nombre de Meta. Estándar: track. Propios del funnel: trackCustom.
   var META_STD = {
     view_item: "ViewContent",

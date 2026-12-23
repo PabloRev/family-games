@@ -94,7 +94,7 @@
   // "Games" y "How it works" bajan dentro de la página sin dejar el # en la dirección.
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a[href]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.defaultPrevented) return;
-    var t = /^#(games|how)$/.test(a.hash) && a.pathname.replace(/index\.html$/, "") === location.pathname.replace(/index\.html$/, "") && $(a.hash.slice(1)); if (!t) return;
+    var t = /^#(games|how)$/.test(a.hash) && a.pathname.replace(/(index)?\.html$/, "") === location.pathname.replace(/(index)?\.html$/, "") && $(a.hash.slice(1)); if (!t) return;
     e.preventDefault(); t.tabIndex = -1; t.focus({ preventScroll: true });
     t.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });

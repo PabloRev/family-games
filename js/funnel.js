@@ -117,7 +117,15 @@
   $("nameNext").onclick = function () { st.family = $("familyName").value.trim(); save(); show(st.faces.length ? "faces" : "photo"); };
 
   // ---------- 2 foto ----------
-  function renderPhoto() { $("consent").checked = !!st.consent; $("pickGal").disabled = $("pickCam").disabled = !st.consent; }
+  // Las personas de otros juegos del carrito: entran como caras y se revisan en el paso siguiente.
+  var again = null;
+  function renderPhoto() {
+    $("consent").checked = !!st.consent; $("pickGal").disabled = $("pickCam").disabled = !st.consent;
+    if (again) return again();
+    var el = document.createElement("div"); $("consent").closest("label").insertAdjacentElement("afterend", el);
+    again = Gente.offer(el, { game: "whos-who", skip: st.line, room: function () { return 24 - realCount(); }, used: function () { return st.faces.map(function (f) { return f.from || f.id; }); }, ok: function () { return !!st.consent; },
+      add: function (some) { some.forEach(function (p) { st.faces.push(addFace(Object.assign({}, p, { name: p.name.slice(0, 18) }))); }); save(); T.track("photo_upload", { photos: some.length, method: "cart" }); show("faces"); } });
+  }
   $("consent").onchange = function () { st.consent = this.checked; save(); renderPhoto(); };
   $("pickGal").onclick = function () { $("fileGal").click(); };
   $("pickCam").onclick = function () { $("fileCam").click(); };

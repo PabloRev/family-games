@@ -63,12 +63,16 @@
       var s = one ? f.screen("Now add " + name(1), "We found one face. Add a photo of the other one.") : f.screen("Add a photo of you two", "You become the characters on your cards.");
       s.insertAdjacentHTML("beforeend", (one ? '<div class="two"><figure><img alt="" src="' + one.src + '">' + esc(name(0)) + '</figure><figure class="empty"><i aria-hidden="true">?</i>' + esc(name(1)) + "</figure></div>"
         : '<div class="examples"><figure class="ex good"><div class="ex-img duo"><img src="img/tomas-foto.jpg" alt=""><img src="img/joaquin-foto.jpg" alt=""></div><figcaption>&#10003; Two clear faces</figcaption></figure><figure class="ex bad"><div class="ex-img duo"><img src="img/tomas-foto.jpg" alt=""><img src="img/joaquin-foto.jpg" alt=""></div><figcaption>&#10007; Hard to see</figcaption></figure></div>') +
-        '<p class="err" id="photoErr" role="alert" hidden></p><p class="privacy">' + (one ? "" : "No photo together? Add one of each. ") + 'Your photos stay on your phone while you make your game.</p><label class="consent"><input type="checkbox" id="consent"> <span>We both agree to use our photos for this game.</span></label><input type="file" id="pfiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden><input type="file" id="pcam" accept="image/*" capture="user" hidden>');
+        '<div id="same"></div><p class="err" id="photoErr" role="alert" hidden></p><p class="privacy">' + (one ? "" : "No photo together? Add one of each. ") + 'Your photos stay on your phone while you make your game.</p><label class="consent"><input type="checkbox" id="consent"> <span>We both agree to use our photos for this game.</span></label><input type="file" id="pfiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden><input type="file" id="pcam" accept="image/*" capture="user" hidden>');
       var btns = [{ label: "Choose a photo", id: "addPhotos", onclick: function () { $("pfiles").click(); } }, { label: "Take a photo", id: "takePhoto", cls: "alt", onclick: function () { $("pcam").click(); } }];
       if (f.demo) btns.push({ label: "Try with sample photos", id: "useDemo", cls: "ghost", onclick: function () { st.photos = Avatars.PAIR.map(function (src) { return { id: f.uid(), src: src, demo: true }; }); f.save(); f.redraw(); } });
       b = f.footer(s, btns);
       $("consent").checked = !!st.consent;
-      $("consent").onchange = function () { st.consent = this.checked; f.save(); lock(); };
+      var again = null;
+      $("consent").onchange = function () { st.consent = this.checked; f.save(); lock(); if (again) again(); };
+      // Las dos caras de otro juego del carrito, en el orden de los nombres. Después se confirma quién es quién.
+      if (!one) again = Gente.offer($("same"), { game: f.game, skip: st.line, room: function () { return 2; }, used: function () { return []; }, ok: function () { return !!st.consent; },
+        add: function (some) { if (some.length === 2 && some[0].name === name(1) && some[1].name === name(0)) some.reverse(); st.photos = some; f.save(); T().track("photo_upload", { photos: some.length, method: "cart" }); f.redraw(); } });
       $("pfiles").onchange = $("pcam").onchange = function () { var files = [].slice.call(this.files); this.value = ""; read(files); };
       function lock(busy) { b[0].el.disabled = b[1].el.disabled = busy || !st.consent; b[0].el.textContent = busy ? "Looking for faces…" : "Choose a photo"; }
       function fail(t) { $("photoErr").textContent = t; $("photoErr").hidden = false; }

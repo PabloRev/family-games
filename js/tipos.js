@@ -59,6 +59,10 @@
 
   Landing.init({ game: null });
 
+  // Se llegó eligiendo el tipo en la portada (js/home.js): abre en la lista. "Atrás" vuelve a la portada, que es otra página.
+  if ((history.state || {}).cat === type) document.getElementById("games").scrollIntoView();
+  window.addEventListener("popstate", function (e) { if (e.state && e.state.cat && e.state.cat !== type) location.reload(); });
+
   function item(g, i) { return { item_id: g.sku, item_name: g.name, price: Price.now(g.id, g.from), index: i, item_list_name: t.h2 }; }
   T.track("view_item_list", { item_list_name: t.h2, items: games.map(item) });
   [].forEach.call(document.querySelectorAll(".gcard"), function (a) {

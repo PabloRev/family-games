@@ -1,7 +1,7 @@
 // Pantalla del carrito: juegos, copias, descuentos, pack, envío y pago.
 (function () {
   var T = window.Track || { track: function () {} }, esc = Landing.esc, box = document.getElementById("cart");
-  var DEMO = /[?&]demo=1/.test(location.search), zip = "", rates = null, mode = Price.shipOptions[0].id, undo = null, busy = false, warn = "";
+  var DEMO = /[?&]demo=1/.test(location.search), zip = "", rates = null, mode = Price.shipOptions[0].id, undo = null, busy = false, warn = "", who = null;
   try {
     zip = sessionStorage.getItem("fg_zip") || "";
     var saved = sessionStorage.getItem("fg_ship");
@@ -35,14 +35,24 @@
     return '<section class="cbox"><h2>Family Game Night: ' + done + " of 4 ready</h2><ul class=\"packlist\">" + rows + '</ul><a class="btn" href="' + firstStep(next) + '">Make ' + esc(next.name) + ", $" + extra(a, next.sku) + '</a><button type="button" class="btn ghost" id="packOff">I only want these games</button></section>';
   }
 
+  // Qué se ofrece, en orden. Los de pareja van solo si el carrito es todo de pareja.
+  var MORE = { family: ["whos-who", "trivia", "timeline", "match", "cards", "board", "puzzle", "crazy", "gofish", "bingo"], couples: ["couplecards", "jealous", "spicy", "coupons", "knowme", "never"] };
+  function onlyCouples(a) { return a.every(function (l) { return game(window.SKUS[l.sku].game).cat === "couples"; }); }
   function moreHtml(a) {
     if (Cart.count(a) >= Cart.MAX) return '<section class="cbox"><p>Your cart is full. The limit is ' + Cart.MAX + " games per order.</p></section>";
-    var couples = a.every(function (l) { return game(window.SKUS[l.sku].game).cat === "couples"; });
-    var g = window.GAMES.filter(function (x) { return !Cart.has(x.id) && (x.cat === "couples") === couples; })[0], one = a.length === 1 && a[0].qty === 1;
-    return '<section class="cbox"><h2>' + (couples ? "One for you, one for your friends" : "One for you, one for the grandparents") + "</h2><p>" + Price.rule + ". The biggest discount goes to the lowest-priced game.</p>" +
+    var couples = onlyCouples(a), one = a.length === 1 && a[0].qty === 1, ready = who && who.people.length;
+    // Con personas ya cargadas, primero los juegos que las pueden usar.
+    var list = MORE[couples ? "couples" : "family"].filter(function (id) { return !Cart.has(id); });
+    if (ready) list = list.filter(Gente.reuses).concat(list.filter(function (id) { return !Gente.reuses(id); }));
+    var names = ready ? who.people.map(function (p) { return p.name; }).filter(Boolean) : [];
+    return '<section class="cbox"><h2>' + (couples ? "Another game for you two" : "Another game for the family") + "</h2><p>" + Price.rule + ". The biggest discount goes to the lowest-priced game.</p>" +
+      (ready ? '<div class="crew"><div aria-hidden="true">' + who.people.slice(0, 4).map(function (p) { return '<img alt="" src="' + p.src + '">'; }).join("") + "</div><p><b>Use the same people.</b> " + (names.length ? esc(Gente.list(names)) + (names.length === 1 ? " is" : " are") : "Your photos are") + " ready for the next game.</p></div>" : "") +
+      '<ul class="moregames">' + list.slice(0, 4).map(function (id) {
+        var g = game(id), add = extra(a, g.sku), now = window.SKUS[g.sku].price;
+        return '<li><a href="' + firstStep(g) + '" data-more-game="' + id + '"><div aria-hidden="true">' + Landing.picture(id) + "</div><b>" + esc(g.name) + "</b><span>" + (window.SIZED[id] ? "From " : "") + (add < now ? "<s>$" + now + "</s> " : "") + "$" + add + "</span>" + (ready && Gente.reuses(id) ? "<small>Same people</small>" : "") + "</a></li>";
+      }).join("") + "</ul>" +
       (one ? '<button type="button" class="btn alt" id="addCopy">Add a second copy, $' + extra(a, a[0].sku) + "</button>" : "") +
-      (g ? '<a class="btn alt" href="' + firstStep(g) + '">Add ' + esc(g.name) + ", " + (window.SIZED[g.id] ? "from " : "") + "$" + extra(a, g.sku) + "</a>" : "") +
-      '<a class="morelink" href="index.html' + Cart.demo() + '#games">See all games</a></section>';
+      '<a class="morelink" href="' + (couples ? "couples-games.html" + Cart.demo() : "index.html" + Cart.demo() + "#games") + '">' + (couples ? "See all games for couples" : "See all games") + "</a></section>";
   }
 
   // Aparece cuando ya hay código postal: antes no se sabe si llegamos ahí.
@@ -63,7 +73,7 @@
     var p = Cart.price(a), rate = Pay.enabled || DEMO, sum = p.total * 100 + (rates ? rates[mode] : 0);
     box.innerHTML = "<h1>Your cart</h1>" + (/[?&]canceled=1/.test(location.search) ? '<p class="draftnote">You were not charged. Your games are still here.</p>' : "") +
       '<ul class="clines">' + a.map(function (l) { return lineHtml(l, p); }).join("") + "</ul>" + (undo ? undoHtml() : "") + '<p class="muted small keep">Your cart and photos stay on this phone for 7 days. We get a copy when you continue to payment.</p>' +
-      (Cart.pack() ? packHtml(a) : moreHtml(a)) +
+      offers(a) +
       '<div class="summary"><div class="row"><span>' + (p.units.length === 1 ? "1 game" : p.units.length + " games") + "</span><b>" + money(p.list * 100) + "</b></div>" +
       (p.saved ? '<div class="row save"><span>You save</span><b>&minus;' + money(p.saved * 100) + "</b></div>" : "") +
       (rate ? '<form class="row zip" id="zipForm" novalidate><label for="zip">Ship to ZIP code</label><input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="33101" value="' + esc(zip) + '" aria-describedby="zipErr"><b id="shipCost"></b></form><p class="err" id="zipErr" role="alert" hidden></p>' + shipHtml() + (Pay.enabled ? "" : '<p class="muted small">Sample rate, only for this demo.</p>')
@@ -73,10 +83,20 @@
     wire(a, p);
   }
 
+  // El pack de familia no aparece en un carrito que es solo de pareja. Con el pack completo se ofrecen otros juegos.
+  function offers(a) {
+    if (!Cart.pack() || onlyCouples(a)) return moreHtml(a);
+    return packHtml(a) + (window.PACK.every(Cart.has) ? moreHtml(a) : "");
+  }
+  // Las personas de los juegos del carrito. Se leen aparte porque están en el teléfono, no en el carrito.
+  function people() {
+    var a = Cart.read(); if (!a.length) return;
+    Gente.load(onlyCouples(a) ? "jealous" : "whos-who").then(function (r) { who = r; if (r.people.length && !busy && !box.contains(document.activeElement)) render(); });
+  }
   function undoHtml() { return '<p class="undo">Removed ' + esc(game(window.SKUS[undo.line.sku].game).name) + '. <button type="button" class="link" id="undo">Undo</button></p>'; }
   function wireUndo() { if ($("undo")) $("undo").onclick = function () { Cart.restore(undo.line, undo.at); undo = null; changed("Your game is back."); }; }
   // Cambió la cantidad de juegos: el envío se vuelve a pedir.
-  function changed(t) { rates = null; warn = ""; render(); say(t); if (zip.length === 5) quote(); }
+  function changed(t) { rates = null; warn = ""; who = null; render(); say(t); people(); if (zip.length === 5) quote(); }
   function idOf(el) { return el.closest(".cline").getAttribute("data-id"); }
   function focus(id, sel) { var el = [].slice.call(box.querySelectorAll(".cline")).filter(function (x) { return x.getAttribute("data-id") === id; })[0], b = el && el.querySelector(sel); if (b && !b.disabled) b.focus(); }
   function step(el, d, sel) { var id = idOf(el), l = Cart.read().filter(function (x) { return x.id === id; })[0]; if (l && Cart.setQty(id, l.qty + d)) { undo = null; changed("Updated. " + (l.qty + d) + (l.qty + d === 1 ? " copy." : " copies.")); focus(id, sel); } }
@@ -156,7 +176,7 @@
   window.addEventListener("pageshow", function (e) { if (e.persisted) { busy = false; render(); } });
   window.addEventListener("storage", function (e) { if (e.key === "fg_cart") { rates = null; render(); if (zip.length === 5 && $("zip")) quote(); } });
   Landing.init({ game: null });
-  render();
+  render(); people();
   if (zip.length === 5 && $("zip")) quote();
   if (Cart.count()) { var p0 = Cart.price(); T.track("view_cart", { currency: "USD", value: p0.total, items: items(p0) }); }
 })();

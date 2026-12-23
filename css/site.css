@@ -427,7 +427,10 @@ textarea.field{resize:vertical;font-family:inherit}
 .packpics div{border-radius:18px;overflow:hidden;aspect-ratio:4/3;margin-bottom:8px;background:#fff}
 .packpics img,.packpics svg{width:100%;height:100%;object-fit:cover}
 .packprice{margin:22px auto 14px;font-size:18px;text-align:center}
-.packprice b{font:700 34px/1 Fredoka,sans-serif;display:block;margin-bottom:6px}
+.packprice s{font:600 24px/1 Fredoka,sans-serif;color:var(--soft);margin-right:8px}
+.packprice b{font:700 38px/1 Fredoka,sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.packprice .save{display:block;margin-top:8px;color:var(--ok);font-weight:800}
 .pack .muted{margin-top:14px}
 @media(min-width:760px){.cartlink{position:relative;right:auto;top:auto}.nav .links{margin-left:auto;margin-right:16px}.packpics{grid-template-columns:repeat(4,minmax(0,1fr))}.band .packpics{max-width:900px}}
 .legal{text-align:left}
@@ -635,3 +638,29 @@ textarea.field{resize:vertical;font-family:inherit}
 .crowd-grid img{display:block;width:100%;aspect-ratio:5/6;object-fit:cover;border-radius:8px}
 .crowd-grid .own{box-shadow:0 0 0 4px var(--mark),0 5px 14px rgba(70,40,20,.2)}
 .crowd-grid b{position:absolute;left:50%;top:-13px;transform:translateX(-50%);background:var(--brand);color:var(--onb);border-radius:99px;padding:2px 9px 3px;font:600 14px/1.2 Fredoka,sans-serif;white-space:nowrap}
+
+/* Personas del carrito para el próximo juego (js/gente.js) y juegos que se ofrecen en el carrito */
+.same{background:var(--mint);border-radius:18px;padding:14px;margin:14px 0;display:grid;gap:8px}
+.same[hidden]{display:none}
+.same b{font-size:17px}
+.same p{font-size:15px;color:var(--soft)}
+.samefaces{display:flex;gap:6px;overflow-x:auto;padding:2px}
+.samefaces>*{flex:0 0 68px;border:0;background:none;padding:2px;font:inherit;font-size:14px;font-weight:600;color:var(--ink);text-align:center;border-radius:12px}
+.samefaces button{cursor:pointer}
+.samefaces button:disabled{opacity:.6;cursor:default}
+.samefaces img{display:block;width:60px;height:60px;margin:0 auto 4px;border-radius:50%;object-fit:cover}
+.samefaces span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.same .btn{width:100%;padding:11px 16px;font-size:17px;box-shadow:none}
+.crew{display:flex;align-items:center;gap:12px}
+.crew div{display:flex;flex:none;padding-left:12px}
+.crew img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-12px}
+.crew b{color:var(--ink)}
+.moregames{list-style:none;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.moregames a{display:flex;flex-direction:column;height:100%;background:#fff;border-radius:16px;overflow:hidden;padding-bottom:12px;color:var(--ink);text-decoration:none;box-shadow:0 3px 10px rgba(70,40,20,.08)}
+.moregames a>div{aspect-ratio:4/3;overflow:hidden;margin-bottom:8px}
+.moregames img,.moregames svg{display:block;width:100%;height:100%;object-fit:cover}
+.moregames a>:not(div){padding:0 12px}
+.moregames b{line-height:1.2;margin-bottom:4px}
+.moregames span{margin-top:auto;font-weight:800}
+.moregames s{font-weight:600;color:var(--soft)}
+.moregames small{color:var(--ok);font-weight:800;font-size:14px}

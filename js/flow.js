@@ -401,7 +401,7 @@
 
   VIEWS.photos = function (cfg) {
     var s = screen(cfg.title, cfg.sub);
-    s.insertAdjacentHTML("beforeend", '<label class="consent"><input type="checkbox" id="consent"> <span>I am 18 or older. I can use these photos.</span></label><p class="err" id="photoErr" role="alert" hidden></p><p class="meter-txt" id="pcount"></p><div class="pgrid" id="pgrid"></div><p class="privacy">Your photos stay on your phone while you make your game.</p><input type="file" id="pfiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden>');
+    s.insertAdjacentHTML("beforeend", '<label class="consent"><input type="checkbox" id="consent"> <span>I am 18 or older. I can use these photos.</span></label><p class="err" id="photoErr" role="alert" hidden></p><div id="same"></div><p class="meter-txt" id="pcount"></p><div class="pgrid" id="pgrid"></div><p class="privacy">Your photos stay on your phone while you make your game.</p><input type="file" id="pfiles" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple hidden>');
     var btns = [{ label: "Continue", id: "stepNext", onclick: function () { T.track("photo_upload", { photos: st.photos.length, method: st.photos.some(function (p) { return p.demo; }) ? "demo" : "upload" }); next(); } },
       { label: "Add photos", id: "addPhotos", cls: "alt", onclick: function () { $("pfiles").click(); } }];
     if (DEMO) btns.push({ label: "Try with sample photos", id: "useDemo", cls: "ghost", onclick: function () { st.photos = demoPhotos(Math.min(cfg.max, Math.max(cfg.min, 6))); save(); draw(); } });
@@ -434,7 +434,12 @@
       b[0].el.disabled = k < cfg.min || (real && !st.consent);
       b[1].el.disabled = !st.consent || k >= cfg.max;
       b[0].el.textContent = cfg.min === 0 && k === 0 ? "Skip" : "Continue";
+      if (again) again();
     }
+    // Timeline y el tablero piden fotos de momentos, no caras.
+    var again = Gente.reuses(GAME) ? Gente.offer($("same"), { game: GAME, skip: st.line, each: true,
+      room: function () { return cfg.max - st.photos.length; }, used: function () { return st.photos.map(function (p) { return p.from || p.id; }); }, ok: function () { return !!st.consent; },
+      add: function (some) { st.photos = st.photos.concat(some.slice(0, cfg.max - st.photos.length).map(function (p) { return Object.assign({ decade: "", year: "", note: "" }, p, { name: p.name.slice(0, 14) }); })); save(); T.track("photo_upload", { photos: some.length, method: "cart" }); draw(); } }) : null;
     draw();
   };
 
@@ -480,6 +485,13 @@
     }
     b = footer(s, [{ label: "Continue", id: "stepNext", onclick: next }, { label: "Add a person", id: "addPerson", cls: "alt", onclick: function () { if (st.people.length < max) { st.people.push({ id: uid(), name: "", av: st.people.length }); save(); draw(); } } }]);
     if (DEMO) { var d = document.createElement("button"); d.type = "button"; d.className = "btn ghost"; d.id = "useDemo"; d.textContent = "Try with a sample family"; d.onclick = function () { st.people = Avatars.FAMILY.slice(0, Math.min(6, max)).map(function (f, i) { return { id: uid(), name: f.name, av: i }; }); save(); draw(); }; b[0].el.parentNode.appendChild(d); }
+    // Los nombres de los otros juegos del carrito, si todavía no escribió ninguno.
+    var same = document.createElement("div"); s.insertBefore(same, list); same.className = "same"; same.hidden = true;
+    if (!named().length) Gente.load(GAME, st.line).then(function (r) {
+      var n = r.names.slice(0, max); if (!n.length || named().length || !same.isConnected) return;
+      same.innerHTML = "<b>People from your cart</b><p>" + esc(n.join(", ")) + '</p><button type="button" class="btn alt">Use these names</button>'; same.hidden = false;
+      same.querySelector("button").onclick = function () { st.people = n.map(function (x, i) { return { id: uid(), name: x.slice(0, 18), av: i }; }); while (st.people.length < 4) st.people.push({ id: uid(), name: "", av: st.people.length }); same.hidden = true; save(); draw(); };
+    });
     function check() { var k = named().length; b[0].el.disabled = k < 4; b[0].el.textContent = k < 4 ? (4 - k) + " more to go" : "Continue"; b[1].el.hidden = st.people.length >= max; }
     draw();
   };
@@ -668,6 +680,13 @@
     b = footer(s, [{ label: "Continue", id: "stepNext", onclick: next }]);
     if (DEMO) { var d = document.createElement("button"); d.type = "button"; d.className = "btn ghost"; d.id = "useDemo"; d.textContent = "Try with sample names"; d.onclick = function () { st.couple = ["Sam", "Alex"]; st.place = "Tony's Pizza"; st.adults = true; box(); go(current, false, true); }; b[0].el.parentNode.appendChild(d); }
     function check() { b[0].el.disabled = !coupleReady(); }
+    // Los mismos dos del otro juego del carrito. La mayoría de edad se confirma siempre.
+    if (!st.couple.join("").trim()) Gente.load(GAME, st.line).then(function (r) {
+      if (!r.couple || !r.couple.every(function (n) { return n.trim(); }) || st.couple.join("").trim() || !s.isConnected) return;
+      var same = document.createElement("div"); same.className = "same"; same.innerHTML = "<b>" + esc(r.couple.join(" & ")) + '</b><p>From your cart</p><button type="button" class="btn alt">Use the same names</button>';
+      s.insertBefore(same, $("nameA"));
+      same.querySelector("button").onclick = function () { st.couple = r.couple.slice(); st.place = st.place || r.place; same.remove(); $("nameA").value = st.couple[0]; $("nameB").value = st.couple[1]; $("firstDate").value = st.place; box(); };
+    });
     check();
   };
   function fill(text) { return text.replace(/\{a\}/g, function () { return st.couple[0].trim(); }).replace(/\{b\}/g, function () { return st.couple[1].trim(); }).replace(/\{p\}/g, function () { return st.place.trim() || "your favorite place"; }); }
@@ -958,7 +977,7 @@
     var worn = {}, told = STORIES.map(function (x, i) { return { tema: x[0], texto: storyText(i), efecto: x[2] }; }).filter(function (x) { return x.texto; });
     if (CAST) castRows().forEach(function (w) { w.at.forEach(function (i, j) { worn[i] = w.name + (w.split ? (j ? ", J Q K" : ", Ace to 10") : ""); }); });
     var out = { fotos: st.photos.map(function (p, i) {
-      var f = { archivo: i + 1 }, name = Duo ? st.couple[i] : p.name;
+      var f = { archivo: i + 1 }, name = Duo ? st.couple[i] : GAME === "trivia" ? p.name : ""; // solo si va impreso
       if (name && name.trim()) f.nombre = name.trim();
       if (GAME === "timeline") { f.decada = p.decade; if (p.year) f.anio = p.year; }
       if (p.team) f.equipo = p.team;
