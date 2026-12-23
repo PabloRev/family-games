@@ -310,7 +310,7 @@
     if (s.type === "facenames") return facesNamed();
     if (s.type === "places") return filledPlaces() >= 8;
     if (s.type === "onephoto") return !!st.photos.length;
-    if (s.type === "teams") return team("red").length > 0 && team("blue").length > 0;
+    if (s.type === "teams") return !teamProblem();
     if (s.type === "stories") return filledStories() >= s.min;
     if (s.type === "couple") return coupleReady();
     if (s.type === "duo") return Duo.photosReady();
@@ -629,6 +629,11 @@
 
   // ---------- equipos: tateti y cuatro en fila ----------
   function team(color) { return st.photos.filter(function (p) { return p.team === color; }); }
+  // Cuántas fichas tiene cada equipo: con más caras que fichas, alguna quedaría afuera del juego.
+  function teamProblem() {
+    var max = { tictactoe: 5, four: 21, checkers: 12 }[GAME], r = team("red").length, a = team("blue").length;
+    return !r || !a ? "Each team needs a face" : r > max || a > max ? "Up to " + max + " faces per team" : "";
+  }
   VIEWS.teams = function () {
     st.photos.forEach(function (p, i) { if (!p.team) p.team = i % 2 ? "blue" : "red"; }); save();
     var s = screen("Red team or blue team?", "Tap a face to change its team."), b;
@@ -640,7 +645,7 @@
       grid.appendChild(el); el._draw = draw;
     });
     b = footer(s, [{ label: "Continue", id: "stepNext", onclick: next }]);
-    function check() { if (!b) return; var no = !team("red").length || !team("blue").length; b[0].el.disabled = no; b[0].el.textContent = no ? "Each team needs a face" : "Continue"; }
+    function check() { if (!b) return; var no = teamProblem(); b[0].el.disabled = !!no; b[0].el.textContent = no || "Continue"; }
     [].slice.call(grid.children).forEach(function (el) { el._draw(); });
   };
 

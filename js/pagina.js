@@ -133,7 +133,7 @@
       h1: ["Your photo,", "piece by piece"], lead: "24 classic pieces that lock together.", cta: "Create my puzzle",
       steps: [["Add one photo", "Big, clear, with good light.", "photo"], ["Check your sample", "See 4 pieces before you pay.", "lock"], ["Build it together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Mix the pieces"], ["grid", "Lock them together"], ["heart", "See your family again"]],
-      box: ["24 pieces that lock together", "Finished size: 8.25 by 10.5 inches", "Box with your photo and family name"], second: "Second copy for the grandparents",
+      box: ["24 pieces that lock together", "Finished size: 8 by 10.25 inches", "Box with your photo and family name"], second: "Second copy for the grandparents",
       faq: [["What photo works best?", "The original from your phone, not a screenshot. Leave some space around the faces."], ["Is there a minimum age?", "Yes, 14. The box has small pieces, so keep it away from children under 3."]],
     },
     twosided: {
