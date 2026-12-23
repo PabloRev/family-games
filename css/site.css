@@ -624,7 +624,7 @@ textarea.field{resize:vertical;font-family:inherit}
 }
 @media(min-width:1000px){
   .menu{display:none}
-  .nav .links{display:flex}
+  .nav .links{display:flex;margin:0 auto 0 28px}
   .nav .links a{border-bottom:3px solid transparent;border-top:3px solid transparent}
   .nav .links a:hover,body[data-type=family] .links a[data-type=family],body[data-type=couples] .links a[data-type=couples],body[data-type=quick] .links a[data-type=quick],body[data-type=puzzles] .links a[data-type=puzzles]{border-bottom-color:var(--mark)}
 }
