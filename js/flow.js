@@ -364,8 +364,10 @@
     setTimeout(function () { inp.focus(); }, 50);
   };
 
-  // Miniatura de 360 px para la vista previa. La foto original no sale del teléfono.
-  function thumb(file, side, info) {
+  // Miniatura para la vista previa, y una copia grande en Crops: es la que se imprime. La foto original no sale del teléfono.
+  // Un puzzle se imprime entero: necesita más puntos que una carta.
+  var PRINT = PUZ ? 4000 : 1800;
+  function thumb(file, side, info, id) {
     return new Promise(function (res) {
       var url = URL.createObjectURL(file), img = new Image();
       img.onload = function () {
@@ -374,7 +376,8 @@
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         URL.revokeObjectURL(url);
         if (info) { info.w = img.naturalWidth; info.h = img.naturalHeight; }
-        res(c.toDataURL("image/jpeg", 0.8));
+        var src = c.toDataURL("image/jpeg", 0.8);
+        Crops.print(img, PRINT).then(function (big) { return big && Crops.put(id, big).then(function () { return src; }); }).then(res);
       };
       img.onerror = function () { res(null); };
       img.src = url;
@@ -404,10 +407,10 @@
       b[1].el.disabled = true; b[1].el.textContent = "Adding photos…";
       for (var i = 0; i < files.length; i++) {
         if (await Crops.isGif(files[i])) { gifs++; continue; }
-        var t = await thumb(files[i]);
+        var pid = uid(), t = await thumb(files[i], 0, null, pid);
         if (!t) { bad++; continue; }
         var y = new Date(files[i].lastModified || Date.now()).getFullYear();
-        st.photos.push({ id: uid(), src: t, decade: "", year: "", hint: y, note: "" });
+        st.photos.push({ id: pid, src: t, decade: "", year: "", hint: y, note: "" });
       }
       this.value = ""; save();
       if (!$("pgrid")) return;
@@ -558,14 +561,14 @@
     var b = footer(s, btns);
     function set(p) { st.photos = [p]; st.sample = null; save(); draw(); }
     $("pfiles").onchange = async function () {
-      var f = this.files[0], info = {}; this.value = ""; if (!f) return;
+      var f = this.files[0], info = {}, pid = uid(); this.value = ""; if (!f) return;
       b[1].el.disabled = true; b[1].el.textContent = "Opening photo…";
-      var gif = await Crops.isGif(f), src = gif ? null : await thumb(f, 900, info);
+      var gif = await Crops.isGif(f), src = gif ? null : await thumb(f, 900, info, pid);
       if (!$("bigPhoto")) return;
       var small = src && Math.max(info.w, info.h) < 1800;
       $("photoErr").textContent = gif ? Crops.NO_GIF : !src ? "We can't open this file. Try a JPG or PNG photo." : "This photo is too small to print well. Pick a bigger one, not a screenshot.";
       $("photoErr").hidden = !!src && !small;
-      if (src && !small) set({ id: uid(), src: src, w: info.w, h: info.h }); else draw();
+      if (src && !small) set({ id: pid, src: src, w: info.w, h: info.h }); else draw();
     };
     $("consent").checked = !!st.consent;
     $("consent").onchange = function () { st.consent = this.checked; save(); draw(); };
@@ -745,13 +748,13 @@
     b = footer(s, [{ label: "Continue", id: "stepNext", onclick: next }, { label: "Use a photo", id: "backAdd", cls: "alt", onclick: function () { if (st.back.src) { st.back.src = ""; save(); draw(); } else $("pfiles").click(); } }]);
     if (DEMO) { var d = document.createElement("button"); d.type = "button"; d.className = "btn ghost"; d.id = "useDemo"; d.textContent = "Try with a sample message"; d.onclick = function () { st.back = { text: "Pack your bags. We are going to the beach!", src: "" }; save(); go(current, false, true); }; b[0].el.parentNode.appendChild(d); }
     $("pfiles").onchange = async function () {
-      var f = this.files[0], info = {}; this.value = ""; if (!f) return;
+      var f = this.files[0], info = {}, pid = uid(); this.value = ""; if (!f) return;
       b[1].el.disabled = true; b[1].el.textContent = "Opening photo…";
-      var gif = await Crops.isGif(f), src = gif ? null : await thumb(f, 900, info); if (!$("backPhoto")) return;
+      var gif = await Crops.isGif(f), src = gif ? null : await thumb(f, 900, info, pid); if (!$("backPhoto")) return;
       var small = src && Math.max(info.w, info.h) < 1800;
       $("photoErr").textContent = gif ? Crops.NO_GIF : !src ? "We can't open this file. Try a JPG or PNG photo." : "This photo is too small to print well. Pick a bigger one, not a screenshot.";
       $("photoErr").hidden = !!src && !small; b[1].el.disabled = false;
-      if (src && !small) { st.back = { text: "", src: src }; save(); }
+      if (src && !small) { st.back = { text: "", src: src, id: pid }; save(); }
       draw();
     };
     function draw() {
@@ -937,13 +940,56 @@
     check();
   };
 
+  // ---------- lo que recibe el taller ----------
+  // Todo lo que hace falta para fabricar este juego, con palabras que se entienden sin mirar la web. El servidor lo revisa en _shared/juego.ts.
+  // Las fotos van numeradas: la que dice archivo 3 es la tercera de files.
+  function content() {
+    var worn = {}, told = STORIES.map(function (x, i) { return { tema: x[0], texto: storyText(i), efecto: x[2] }; }).filter(function (x) { return x.texto; });
+    if (CAST) castRows().forEach(function (w) { w.at.forEach(function (i, j) { worn[i] = w.name + (w.split ? (j ? ", J Q K" : ", Ace to 10") : ""); }); });
+    var out = { fotos: st.photos.map(function (p, i) {
+      var f = { archivo: i + 1 }, name = Duo ? st.couple[i] : p.name;
+      if (name && name.trim()) f.nombre = name.trim();
+      if (GAME === "timeline") { f.decada = p.decade; if (p.year) f.anio = p.year; }
+      if (p.team) f.equipo = p.team;
+      if (worn[i]) f.lleva = worn[i];
+      if (GAME === "oldmaid") f.sin_par = p.id === st.grumpy;
+      return f;
+    }) };
+    if (GAME === "twosided" && st.back.src) out.fotos.push({ archivo: 2, nombre: "Back of the puzzle" });
+    if (GAME === "twosided" && !st.back.src) out.dorso = st.back.text.trim();
+    if (GAME === "trivia") out.preguntas = ownQuestions();
+    if (GAME === "ludo") out.personas = named().map(function (p) { return p.name.trim(); });
+    if (TOLD) out.historias = told;
+    if (GAME === "board") {
+      out.lugares = PLACES.map(function (p, i) { return { que: p, texto: (st.places[i] || "").trim() }; }).filter(function (x) { return x.texto; });
+      out.recuerdos = st.memories.map(function (m) { return m.trim(); }).filter(Boolean);
+    }
+    if (GAME === "crazy") { out.titulo = st.title.trim(); out.grito = st.shout.trim(); }
+    if (G.cat === "couples") {
+      out.pareja = st.couple.map(function (n) { return n.trim(); }); out.adultos = st.adults;
+      if (st.place.trim()) out.primera_cita = st.place.trim();
+      if (Duo) out.respuestas = Duo.answers();
+    }
+    // Las 4 que el cliente ya vio tienen que venir en la caja.
+    if (!PUZ) out.muestra = picked().map(function (c) {
+      var at = st.photos.findIndex(function (p) { return p.id === c.id; });
+      return c.text || (at >= 0 ? "Photo " + (at + 1) : c.label || c.id);
+    });
+    return out;
+  }
+  function make() {
+    var files = st.photos.map(function (p) { return p.id; });
+    if (GAME === "twosided" && st.back.src) files.push(st.back.id);
+    return { content: content(), files: files, consent: !!st.consent, demo: st.photos.some(function (p) { return p.demo; }) };
+  }
+
   // ---------- al carrito ----------
   function toCart(btn) {
     var isNew = !st.line;
     btn.disabled = true; btn.textContent = "Adding…";
     if (isNew) st.line = st.id;
     st.family = st.family.trim(); save();
-    Cart.add({ id: st.line, sku: sku(), family: st.family, email: st.email, key: KEY, state: st, order: st.order }).then(function (r) {
+    Cart.add({ id: st.line, sku: sku(), family: st.family, email: st.email, key: KEY, state: st, make: make(), order: st.order }).then(function (r) {
       if (r === "ok") {
         if (isNew) T.track("add_to_cart", { currency: "USD", value: price(), items: [item(1)] });
         sendLead({ email: st.email, juego: GAME, recorrido: st.id, paso: "carrito" });

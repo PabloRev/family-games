@@ -138,6 +138,14 @@
         var m = raw.match(/\{([ab])\}/), who = m ? ["ab".indexOf(m[1])] : [0, 1], p = f.st().photos[who[0]];
         return card(who.map(face), text, p && !p.demo && face(who[0]) === p.src, kind);
       },
+      // Las respuestas con la pregunta al lado, para quien escribe las cartas.
+      answers: function () {
+        var st = f.st();
+        return Object.keys(Q).filter(function (id) { return Q[id].many ? st.out.length : st.ask[id]; }).map(function (id) {
+          var q = Q[id], got = q.many ? st.out : [st.ask[id]];
+          return { pregunta: q.title, respuesta: got.map(function (v) { var i = "ab".indexOf(v); return q.faces && i >= 0 ? name(i) : q.opts.filter(function (o) { return o[0] === v; })[0][1]; }).join(", ") };
+        });
+      },
       items: function () { return f.st().photos.map(function (p, i) { return { id: p.id, name: name(i), text: "", image: function () { return p.demo ? fetch(p.src).then(function (r) { return r.blob(); }) : Crops.get(p.id); } }; }); },
       extras: function (title) { return spicy ? '<h3 class="rest">Your 3 decks</h3>' + decks() + '<h3 class="rest">Your box</h3><div class="duobox plain"><b>' + esc(f.st().family) + '</b></div><p class="privacy center-t">A plain box with only your names on it.</p>' : '<h3 class="rest">Your box</h3>' + box(title, f.st().family, [face(0), face(1)]) + '<h3 class="rest">22 number cards</h3>' + numbers() + '<p class="privacy center-t">0 to 10 for each of you.</p>'; },
     };

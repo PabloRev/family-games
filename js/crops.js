@@ -24,6 +24,7 @@
   }
   function warn(e) { console.warn("recortes solo en memoria:", e && e.message); return null; }
 
+  // Devuelve algo solo si quedó guardado en el teléfono.
   function put(id, blob) {
     mem[id] = blob;
     return run("readwrite", function (s) { return s.put({ id: id, blob: blob, at: Date.now() }); }).catch(warn);
@@ -49,5 +50,13 @@
     catch (e) { console.warn("no se pudo leer el archivo", e); return file.type === "image/gif"; }
   }
 
-  window.Crops = { isGif: isGif, NO_GIF: "GIFs don't work here. Pick a JPG or PNG photo.", put: put, get: get };
+  // Copia para imprimir: el lado largo llega a max px. Al redibujarla se van los datos ocultos de la foto, como el lugar.
+  function print(img, max) {
+    var k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, c.width, c.height);
+    return new Promise(function (res) { c.toBlob(res, "image/jpeg", 0.9); });
+  }
+
+  window.Crops = { isGif: isGif, print: print, NO_GIF: "GIFs don't work here. Pick a JPG or PNG photo.", put: put, get: get };
 })();

@@ -14,6 +14,7 @@
 
   window.Pay = {
     enabled: !!API,
+    call: call,
     // Centavos de cada forma de envío para ese código postal: { standard, economy }.
     shipping: function (zip, a) { return call("cotizar", { zip: zip, lineas: lines(a) }).then(function (r) { return r.envios; }); },
     // o: { cart, zip, ship (forma de envío), email, total (centavos, con envío), value, items }

@@ -21,20 +21,23 @@
     return out;
   }
 
-  // o: { id, sku, family, email, key, state, order }. id existente = actualiza esa línea y respeta sus copias.
+  // o: { id, sku, family, email, key, state, make, order }. id existente = actualiza esa línea y respeta sus copias.
+  // make: lo que se manda al servidor al pagar { content, files (fotos en Crops), consent, demo }. Lo usa js/pedidos.js.
   // Devuelve una promesa con: "ok", "full" (llegó al máximo) o "error" (el navegador no deja guardar).
   function add(o) {
     var a = read(), old = a.filter(function (l) { return l.id === o.id; })[0];
     if (!old && count(a) >= MAX) return Promise.resolve("full");
     var line = { id: o.id, sku: o.sku, qty: old ? old.qty : 1, family: o.family, email: o.email, key: o.key, order: o.order || null, at: Date.now() };
     a = old ? a.map(function (l) { return l.id === o.id ? line : l; }) : a.concat(line);
-    return Crops.put("draft:" + o.id, o.state).then(function () { return write(a) ? "ok" : "error"; });
+    return Promise.all([Crops.put("draft:" + o.id, o.state), Crops.put("make:" + o.id, o.make)]).then(function (r) { return r[1] && write(a) ? "ok" : "error"; });
   }
   function setQty(id, n) {
     var a = read(), l = a.filter(function (x) { return x.id === id; })[0];
     if (!l || n < 1 || count(a) - l.qty + n > MAX) return false;
     l.qty = n; return write(a);
   }
+  // La clave del pedido guardado en el servidor. null = hay que mandarlo de nuevo.
+  function setOrder(id, order) { var a = read(); a.forEach(function (l) { if (l.id === id) l.order = order; }); write(a); }
   function remove(id) { write(read().filter(function (l) { return l.id !== id; })); }
   function restore(line, at) { var a = read(); a.splice(at, 0, line); write(a); }
 
@@ -67,7 +70,7 @@
   function demo() { return /[?&]demo=1/.test(location.search) ? location.search : ""; }
 
   window.Cart = {
-    MAX: MAX, read: read, count: count, add: add, setQty: setQty, remove: remove, restore: restore, edit: edit, keep: keep, resume: resume,
+    MAX: MAX, read: read, count: count, add: add, setQty: setQty, setOrder: setOrder, remove: remove, restore: restore, edit: edit, keep: keep, resume: resume,
     price: function (a, extra) { return Price.cart(units(a || read()).concat(extra || [])); },
     has: function (game) { return read().some(function (l) { return window.SKUS[l.sku].game === game; }); },
     last: function () { var a = read(); return a[a.length - 1] || null; },

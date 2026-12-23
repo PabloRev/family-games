@@ -62,7 +62,7 @@
     }
     var p = Cart.price(a), rate = Pay.enabled || DEMO, sum = p.total * 100 + (rates ? rates[mode] : 0);
     box.innerHTML = "<h1>Your cart</h1>" + (/[?&]canceled=1/.test(location.search) ? '<p class="draftnote">You were not charged. Your games are still here.</p>' : "") +
-      '<ul class="clines">' + a.map(function (l) { return lineHtml(l, p); }).join("") + "</ul>" + (undo ? undoHtml() : "") + '<p class="muted small keep">Your cart and photos stay on this phone for 7 days.</p>' +
+      '<ul class="clines">' + a.map(function (l) { return lineHtml(l, p); }).join("") + "</ul>" + (undo ? undoHtml() : "") + '<p class="muted small keep">Your cart and photos stay on this phone for 7 days. We get a copy when you continue to payment.</p>' +
       (Cart.pack() ? packHtml(a) : moreHtml(a)) +
       '<div class="summary"><div class="row"><span>' + (p.units.length === 1 ? "1 game" : p.units.length + " games") + "</span><b>" + money(p.list * 100) + "</b></div>" +
       (p.saved ? '<div class="row save"><span>You save</span><b>&minus;' + money(p.saved * 100) + "</b></div>" : "") +
@@ -131,10 +131,23 @@
     if (!rates) { quote().then(function (ok) { if (ok) say("Shipping added. Check your total."); else if ($("zip")) $("zip").focus(); }); return; }
     var its = items(p), b = $("payBtn");
     T.track("begin_checkout", { currency: "USD", value: p.total, items: its });
-    busy = true; b.disabled = true; b.textContent = "Opening checkout…";
-    Pay.go({ cart: a, zip: zip, ship: mode, email: a[a.length - 1].email, total: p.total * 100 + rates[mode], value: p.total, items: its }).catch(function (e) {
+    busy = true; b.disabled = true; b.textContent = "Saving your games…";
+    function send(again) {
+      return Orders.send(Cart.read(), function (n, of) { if (of) b.textContent = "Sending photo " + Math.min(n + 1, of) + " of " + of + "…"; }).then(function (cart) {
+        b.textContent = "Opening checkout…";
+        return Pay.go({ cart: cart, zip: zip, ship: mode, email: a[a.length - 1].email, total: p.total * 100 + rates[mode], value: p.total, items: its });
+      }).catch(function (e) {
+        // El servidor ya borró un juego guardado (pasó una semana): se manda de nuevo, una sola vez.
+        if (again || e.message !== "not_found" && e.message !== "not_saved") throw e;
+        a.forEach(function (l) { Cart.setOrder(l.id, null); });
+        return send(true);
+      });
+    }
+    send(false).catch(function (e) {
+      console.warn("no se abrió el pago:", e.message);
+      var bad = a.filter(function (l) { return l.id === e.line; })[0], name = bad ? game(window.SKUS[bad.sku].game).name : "this game";
       busy = false; if (e.message === "price_changed") rates = null; render();
-      fail({ price_changed: "The price changed. Check your new total, then continue.", already_paid: "This order is already paid. Check your email.", payment_pending: "A payment for this order is still open. Wait a few minutes.", sample_not_ready: "One of your samples is not ready. Open the game and check it.", not_ready: "Checkout is not open yet. You were not charged.", too_many: "Too many tries today. Please come back tomorrow." }[e.message] || "We could not open the payment page. You were not charged. Try again.");
+      fail({ price_changed: "The price changed. Check your new total, then continue.", already_paid: "This order is already paid. Check your email.", payment_pending: "A payment for this order is still open. Wait a few minutes.", sample_photos: name + " has sample photos. Tap Edit and add your own.", photo_missing: "We can't find the photos of " + name + " on this phone. Tap Edit and add them again.", upload: "Your photos did not arrive. Check your connection and try again. You were not charged.", sample_not_ready: "One of your samples is not ready. Open the game and check it.", not_ready: "Checkout is not open yet. You were not charged.", too_many: "Too many tries today. Please come back tomorrow." }[e.message] || "We could not open the payment page. You were not charged. Try again.");
       if (e.message === "price_changed" && zip.length === 5) quote();
     });
   }

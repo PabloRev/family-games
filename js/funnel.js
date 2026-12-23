@@ -399,13 +399,25 @@
   $("reviewFaces").onclick = function () { show("faces"); };
   $("reviewSize").onclick = function () { show("count"); };
 
+  // ---------- lo que recibe el taller ----------
+  // Las fotos van numeradas: la que dice archivo 3 es la tercera de files. Un invitado es un personaje nuestro y no se sube.
+  function make() {
+    var files = [], list = chosen();
+    var fotos = list.map(function (f) {
+      var name = f.name.trim();
+      if (f.guest) return { invitado: f.src.replace(/^.*invitado-|\.jpg$/g, ""), nombre: name };
+      files.push(f.id); return { archivo: files.length, nombre: name };
+    });
+    return { content: { fotos: fotos, muestra: picked().map(function (f) { return f.name.trim(); }) }, files: files, consent: !!st.consent, demo: list.some(function (f) { return f.demo; }) };
+  }
+
   // ---------- al carrito ----------
   $("reviewNext").onclick = function () {
     var btn = this, isNew = !st.line;
     btn.disabled = true; btn.textContent = "Adding…"; $("addErr").hidden = true;
     if (isNew) st.line = st.id;
     st.family = st.family.trim(); save();
-    Cart.add({ id: st.line, sku: sku(), family: st.family, email: st.email, key: KEY, state: st, order: st.order }).then(function (r) {
+    Cart.add({ id: st.line, sku: sku(), family: st.family, email: st.email, key: KEY, state: st, make: make(), order: st.order }).then(function (r) {
       if (r === "ok") {
         if (isNew) T.track("add_to_cart", { currency: "USD", value: PRICES[st.size], items: [item(1)] });
         sendLead({ email: st.email, juego: "whos-who", recorrido: st.id, paso: "carrito" });
