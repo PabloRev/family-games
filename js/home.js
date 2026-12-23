@@ -73,7 +73,7 @@
 
   function pack() {
     var gs = window.PACK.map(function (id) { return window.GAMES.byId(id); }), p = Price.cart(gs.map(function (g) { return { game: g.id, price: window.SKUS[g.sku].price }; }));
-    $("pack").innerHTML = '<h2>Family Game Night</h2><p class="intro">All 4 games, made from the same family.</p><ul class="packpics">' + gs.map(function (g) { return '<li><div aria-hidden="true">' + Landing.picture(g.id) + "</div>" + esc(g.name) + "</li>"; }).join("") + '</ul><p class="packprice"><b>$' + p.total + "</b> You save $" + p.saved + '</p><button type="button" class="btn" id="packGo">Start the pack</button><p class="muted">You make one game at a time. Stop whenever you want.</p>';
+    $("pack").innerHTML = '<h2>Family Game Night</h2><p class="intro">All 4 games, made from the same family.</p><ul class="packpics">' + gs.map(function (g) { return '<li><div aria-hidden="true">' + Landing.picture(g.id) + "</div>" + esc(g.name) + "</li>"; }).join("") + '</ul><p class="packprice"><b>$' + Math.ceil(p.total / gs.length) + " a game</b>On average, for all 4. You save $" + p.saved + '.</p><button type="button" class="btn" id="packGo">Start the pack</button><p class="muted">You make one game at a time. Stop whenever you want.</p>';
     $("pack").hidden = false;
     $("packGo").onclick = function () {
       var next = gs.filter(function (g) { return !Cart.has(g.id); })[0]; Cart.pack(true);
