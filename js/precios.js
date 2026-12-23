@@ -12,8 +12,8 @@
   var WEEK = 20, STEPS = [0, 20, 30, 40]; // % del primer juego, segundo, tercero, cuarto y siguientes
   // Formas de envío, en centavos. La primera es la que viene marcada.
   var SHIP = [
-    { id: "standard", name: "Standard", note: "Usually 1 to 5 business days after we print it. With tracking.", first: 995, extra: 300 },
-    { id: "economy", name: "Economy", note: "14 to 30 days after we print it. No tracking.", first: 895, extra: 300 },
+    { id: "standard", name: "Standard", note: "We estimate 2 to 3 weeks from order to door. With tracking.", first: 995, extra: 300 },
+    { id: "economy", name: "Economy", note: "We estimate 3 to 6 weeks from order to door. No tracking.", first: 895, extra: 300 },
   ];
   var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
