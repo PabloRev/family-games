@@ -46,10 +46,28 @@
       return window.GAMES.byId(window.SKUS[line.sku].game).url + demo() + "#review";
     });
   }
+  // Un juego sin terminar queda en este teléfono 7 días, para que el link del mail lo encuentre. Con datos de muestra no.
+  function keep(game, state) { if (!demo()) Crops.put("last:" + game, state); }
+  // Llega desde un mail con ?seguir=1: vuelve al juego donde quedó. En otro teléfono no está, y se dice.
+  function resume(game, key) {
+    if (!/[?&]seguir=1/.test(location.search)) return;
+    var clean = location.pathname + location.search.replace(/([?&])seguir=1(&|$)/, function (m, a, b) { return b ? a : ""; });
+    Crops.get("last:" + game).then(function (state) {
+      if (!state) {
+        history.replaceState(history.state, "", clean + location.hash);
+        var p = document.createElement("p"); p.className = "backnote"; p.setAttribute("role", "status");
+        p.textContent = "Your game is not on this device. Open the link on the phone or computer you used, or start again here. We keep it for 7 days.";
+        document.querySelector("main").prepend(p); return;
+      }
+      try { sessionStorage.setItem(key, JSON.stringify(state)); } catch (e) { console.warn("no se pudo recuperar el juego", e.name); return; }
+      // Con solo cambiar el paso la página no se vuelve a cargar: primero la dirección, después la recarga.
+      history.replaceState(null, "", clean + (state.sample ? "#preview" : "#email")); location.reload();
+    });
+  }
   function demo() { return /[?&]demo=1/.test(location.search) ? location.search : ""; }
 
   window.Cart = {
-    MAX: MAX, read: read, count: count, add: add, setQty: setQty, remove: remove, restore: restore, edit: edit,
+    MAX: MAX, read: read, count: count, add: add, setQty: setQty, remove: remove, restore: restore, edit: edit, keep: keep, resume: resume,
     price: function (a, extra) { return Price.cart(units(a || read()).concat(extra || [])); },
     has: function (game) { return read().some(function (l) { return window.SKUS[l.sku].game === game; }); },
     last: function () { var a = read(); return a[a.length - 1] || null; },

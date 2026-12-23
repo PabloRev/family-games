@@ -263,7 +263,7 @@
   }
   var st = Object.assign(fresh(), load());
   function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
-  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn("no se pudo guardar el avance", e.name); } }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn("no se pudo guardar el avance", e.name); } if (st.lead) Cart.keep(GAME, st); }
   function load() { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { return null; } }
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -764,7 +764,7 @@
 
   function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "").trim()); }
   VIEWS.email = function () {
-    var s = screen("What's your email?", "We use it for your order and may email you about this game. If you don't buy, we delete it after 7 days.");
+    var s = screen("What's your email?", "We use it for your order, a few reminders about this game, and game ideas about every two weeks. Unsubscribe anytime. Adults only.");
     s.insertAdjacentHTML("beforeend", '<input class="field" id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-label="Email"><p class="err" id="emailErr" role="alert" hidden>Check the email address.</p>');
     var inp = $("email"); inp.value = st.email;
     var b = footer(s, [{ label: "Show my sample", id: "emailNext", onclick: async function () {
@@ -774,7 +774,7 @@
         st.lead = st.email; save();
         var em = await T.sha256(st.email.toLowerCase());
         T.track("generate_lead", { currency: "USD", value: price(), game: GAME }, { emHash: em });
-        sendLead({ email: st.email, juego: GAME, recorrido: st.id });
+        sendLead({ email: st.email, juego: GAME, recorrido: st.id, paso: "mail" });
       }
       if (st.sample) go("preview"); else next();
     } }]);
@@ -882,6 +882,7 @@
     if (Duo) Pareja.fit();
     footer(s, [{ label: "Love it, continue", id: "previewNext", onclick: next }]);
     T.track("preview_generated", { faces_total: open.length, game: GAME });
+    if (!st.seen) { st.seen = true; save(); sendLead({ email: st.email, juego: GAME, recorrido: st.id, paso: "muestra" }); }
   };
 
   // ---------- control antes de pagar: los datos del cliente, no las cartas ----------
@@ -944,6 +945,7 @@
     Cart.add({ id: st.line, sku: sku(), family: st.family, email: st.email, key: KEY, state: st, order: st.order }).then(function (r) {
       if (r === "ok") {
         if (isNew) T.track("add_to_cart", { currency: "USD", value: price(), items: [item(1)] });
+        sendLead({ email: st.email, juego: GAME, recorrido: st.id, paso: "carrito" });
         location.href = Cart.url(); return;
       }
       if (isNew) { st.line = ""; save(); }
@@ -961,4 +963,5 @@
   var h = location.hash.replace("#", "");
   if (h === "loading") h = "preview";
   if (h && stepIndex(h) >= 0) go(h, false); else landing(false);
+  Cart.resume(GAME, KEY);
 })();

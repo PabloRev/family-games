@@ -30,6 +30,18 @@
     view_cart: "ViewCart",
   };
 
+  // Quien llega desde un mail trae su clave en ?m=. Se saca de la dirección antes de medir: ni Google ni nadie la recibe.
+  var mailKey = (location.search.match(/[?&]m=([0-9a-f-]{36})(?=&|$)/i) || [])[1] || "";
+  if (mailKey) history.replaceState(history.state, "", location.pathname + location.search.replace(/([?&])m=[0-9a-f-]{36}(&|$)/i, function (x, a, b) { return b ? a : ""; }) + location.hash);
+  // accion: "clic", "baja" o "seguir". Devuelve una promesa que falla si no se pudo guardar.
+  window.mailAction = function (accion) {
+    if (!mailKey || !C.contactEndpoint) return Promise.reject(new Error("no_key"));
+    return fetch(C.contactEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, keepalive: true, body: JSON.stringify({ clave: mailKey, accion: accion }) }).then(function (r) {
+      if (!r.ok) throw new Error("status " + r.status); return r.json();
+    });
+  };
+  if (mailKey && !document.documentElement.hasAttribute("data-mails")) window.mailAction("clic").catch(function (e) { console.warn("no se anotó la visita desde el mail:", e.message); });
+
   function cookie(name) {
     var m = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
     return m ? decodeURIComponent(m[1]) : "";
@@ -158,10 +170,12 @@
     return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
 
-  // Mail del paso a paso. Va a C.leadEndpoint (función guardar-mail). Sin endpoint o con datos de muestra no se guarda.
+  // Mail del paso a paso y hasta dónde llegó (paso: mail, muestra o carrito). Va a C.leadEndpoint (función guardar-mail). Sin endpoint o con datos de muestra no se guarda.
   // Si falla no frena el juego: reintenta una vez y lo anota en la consola.
   window.sendLead = async function (d) {
     if (!C.leadEndpoint || /[?&]demo=1/.test(location.search)) return;
+    // v2: la persona leyó el aviso de 12 meses e ideas cada dos semanas.
+    d = Object.assign({ aviso: "v2" }, d);
     for (var i = 0; i < 2; i++) {
       if (i) await new Promise(function (r) { setTimeout(r, 2000); });
       try {

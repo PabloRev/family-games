@@ -421,6 +421,9 @@ textarea.field{resize:vertical;font-family:inherit}
 .legal p{margin-bottom:12px}
 .legal ul{margin:0 0 12px;padding-left:22px}
 .legal li{margin-bottom:6px}
+.mails{min-height:46vh}
+.mails .btn{margin:14px 0}
+.backnote{margin:0;padding:14px 20px;background:var(--peach);text-align:center;font-weight:800;font-size:16px}
 
 /* Juegos de pareja con personajes: quién es quién, preguntas de un toque y la carta impresa */
 .ex{min-width:0}

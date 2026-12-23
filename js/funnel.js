@@ -23,7 +23,7 @@
   var lastPhoto = null, manualBoxes = [], uploading = false;
 
   function uid() { return (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)); }
-  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn("no se pudo guardar el avance", e.name); } }
+  function save() { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { console.warn("no se pudo guardar el avance", e.name); } if (st.lead) Cart.keep("whos-who", st); }
   function load() { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { return null; } }
   function $(id) { return document.getElementById(id); }
   function money(n) { return "$" + (Math.round(n * 100) / 100).toString(); }
@@ -343,7 +343,7 @@
       st.lead = st.email; save();
       var em = await T.sha256(st.email.toLowerCase());
       T.track("generate_lead", { currency: "USD", value: PRICES[st.size], faces: st.size }, { emHash: em });
-      sendLead({ email: st.email, juego: "whos-who", recorrido: st.id });
+      sendLead({ email: st.email, juego: "whos-who", recorrido: st.id, paso: "mail" });
     }
     show(st.sample ? "preview" : "loading");
   };
@@ -382,6 +382,7 @@
     $("restTitle").textContent = "The other " + rest.length + " are a surprise in the box";
     $("coveredCards").innerHTML = Studio.coveredHtml(rest.map(function (f) { return f.name || ""; }));
     T.track("preview_generated", { faces_total: open.length, faces: st.size });
+    if (!st.seen) { st.seen = true; save(); sendLead({ email: st.email, juego: "whos-who", recorrido: st.id, paso: "muestra" }); }
   }
   $("previewNext").onclick = function () {
     show("review");
@@ -407,6 +408,7 @@
     Cart.add({ id: st.line, sku: sku(), family: st.family, email: st.email, key: KEY, state: st, order: st.order }).then(function (r) {
       if (r === "ok") {
         if (isNew) T.track("add_to_cart", { currency: "USD", value: PRICES[st.size], items: [item(1)] });
+        sendLead({ email: st.email, juego: "whos-who", recorrido: st.id, paso: "carrito" });
         location.href = Cart.url(); return;
       }
       if (isNew) { st.line = ""; save(); }
@@ -421,4 +423,5 @@
   if (start === "loading") start = "preview";
   if (SCREENS.indexOf(start) > 0) show(start, false);
   else { history.replaceState({ s: "landing" }, "", location.pathname + location.search); show("landing", false); }
+  Cart.resume("whos-who", KEY);
 })();
