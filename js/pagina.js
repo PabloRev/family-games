@@ -3,32 +3,32 @@
 (function () {
   var P = {
     match: {
-      h1: ["Their first game,", "full of family"], lead: "12 photos of your people. 24 matching cards.",
+      h1: ["Find the pair,", "it's family"], lead: "12 photos of your people. 24 matching cards.",
       steps: [["Add 12 photos", "Faces, pets or places.", "faces"], ["Check your sample", "See 4 cards before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Lay the cards face down"], ["eye", "Turn over two"], ["cup", "Same photo? Keep the pair"]],
       box: ["24 thick square cards", "Every photo twice", "Box with your photo and family name"], second: "Second copy for the grandparents",
-      faq: [["What photos work best?", "One face per photo, close and clear. Pets are great too."], ["How big are the cards?", "3.5 inches on each side. Easy for small hands."]],
+      faq: [["What photos work best?", "One face per photo, close and clear. Pets are great too."], ["How big are the cards?", "3.5 inches on each side. Thick and easy to hold."]],
     },
     tictactoe: {
-      h1: ["Kids against", "grown-ups"], lead: "Tic tac toe with your family's faces on the pieces.",
+      h1: ["Tic tac toe,", "all family"], lead: "Two teams, with your faces on every piece.",
       steps: [["Add 6 to 10 faces", "One close photo each.", "faces"], ["Make two teams", "Red against blue.", "teams"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["face", "Pick your team"], ["grid", "Take turns to place a face"], ["cup", "Three in a row wins"]],
       box: ["Thick game board, 5 by 5 inches", "10 round pieces with your faces", "Box with your photo and family name"], second: "Second copy for the grandparents",
-      faq: [["I have fewer than 10 faces", "That's fine. With 6 to 9 faces, some of them repeat."], ["Is it safe for small kids?", "Pieces are 1.25 inches wide. Not for children under 3."]],
+      faq: [["I have fewer than 10 faces", "That's fine. With 6 to 9 faces, some of them repeat."], ["Is there a minimum age?", "Yes, 14. Pieces are 1.25 inches wide, so keep them away from children under 3."]],
     },
     four: {
       h1: ["Four faces", "in a row wins"], lead: "Two teams, 42 pieces, and your family on every one.",
       steps: [["Add 6 to 14 faces", "One close photo each.", "faces"], ["Make two teams", "Red against blue.", "teams"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["face", "Pick your team"], ["grid", "Fill each column from the bottom up"], ["cup", "Line up four of your team"]],
       box: ["Fold-out board that lies flat on the table", "42 round pieces with your faces", "Box with your photo and family name"], second: "Second copy for the grandparents",
-      faq: [["Does the board stand up?", "No. It lies flat on the table, so it folds and fits in its box."], ["Is it safe for small kids?", "Pieces are 1 inch wide. Not for children under 3."]],
+      faq: [["Does the board stand up?", "No. It lies flat on the table, so it folds and fits in its box."], ["Is there a minimum age?", "Yes, 14. Pieces are 1 inch wide, so keep them away from children under 3."]],
     },
     puzzle: {
       h1: ["Your best photo,", "in pieces"], lead: "Pick 24 or 48 big square pieces.", cta: "Create my puzzle",
       steps: [["Add one photo", "Big, clear, with good light.", "photo"], ["Pick 24 or 48 pieces", "Easy or not so easy.", "sizes"], ["Build it together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Mix the pieces"], ["grid", "Put them side by side"], ["heart", "See your family again"]],
       box: ["24 or 48 thick square pieces, 2 inches each", "Finished size: 12 by 8 or 16 by 12 inches", "Box with your photo and family name"], second: "Second copy for the grandparents",
-      tiers: [["24 pieces", 49, "Ages 4+"], ["48 pieces", 59, "Ages 6+"]],
+      tiers: [["24 pieces", 49, "12 by 8 inches"], ["48 pieces", 59, "16 by 12 inches"]],
       faq: [["Do the pieces lock together?", "No. They are square, with straight edges, and lie side by side."], ["What photo works best?", "The original from your phone, not a screenshot. Leave some space around the faces."]],
     },
     goose: {
@@ -36,28 +36,28 @@
       steps: [["Write 8 short stories", "One line each. We give you ideas.", "story"], ["Check your sample", "See 4 squares before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["dice", "Roll and move"], ["chat", "Land on a story? Tell it out loud"], ["cup", "First to square 63 wins"]],
       box: ["Folding game board, 18 by 18 inches", "63 squares, up to 12 with your stories", "Pawns and dice", "Box with your family name"], second: "Second copy for the grandparents",
-      faq: [["I can't think of 8 stories", "We show 12 ideas, like a cooking disaster or a great trip. Short ones work best."], ["Can small kids play?", "Yes. It is all luck, so a 5-year-old can win."]],
+      faq: [["I can't think of 8 stories", "We show 12 ideas, like a cooking disaster or a great trip. Short ones work best."], ["Is it hard to learn?", "No. Roll the dice, move and read the story. It is all luck."]],
     },
     ludo: {
       h1: ["Four players,", "four homes"], lead: "Classic ludo with your names and stories on the board.",
       steps: [["Name 4 players", "Each one gets a color.", "names"], ["Write 6 short stories", "One line each. We give you ideas.", "story"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["dice", "Roll and move your pawns"], ["chat", "Land on a story? Do what it says"], ["cup", "First to bring all 4 home wins"]],
       box: ["Folding game board, 18 by 18 inches", "Four homes with your names", "16 pawns and dice", "Box with your family name"], second: "Second copy for the grandparents",
-      faq: [["We are more than 4", "Play in teams. Two people can share a color."], ["Can small kids play?", "Yes, from age 5 with some help."]],
+      faq: [["We are more than 4", "Play in teams. Two people can share a color."], ["Is it hard to learn?", "No. Roll the dice and bring your four pawns home."]],
     },
     spicy: {
       h1: ["Date night,", "but spicy"], lead: "One photo of you two. 54 questions about love, fire and how well you know each other.", adult: true,
       steps: [["Add a photo of you two", "You become the characters.", "duo"], ["Answer 5 quick questions", "Then see 4 cards before you pay.", "cards"], ["Put the kids to bed", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Pick a deck: Love, Fire or Know me"], ["chat", "Answer out loud"], ["heart", "Skip it or get it wrong? You owe a kiss"]],
       box: ["54 cards in 3 decks: Love, Fire and Know me", "Your names and characters on the cards", "Plain box. Only your names on it"], second: "Second game, a gift for another couple",
-      faq: [["What are the 3 decks?", "Love is about your story. Fire is flirty and sexy. Know me shows how well you know each other."], ["How spicy is it?", "You choose: sweet, flirty or bold. Nothing explicit."], ["Can we skip a card?", "Always. You also choose what to leave out, like exes or secrets."], ["What happens to our photo?", "Used only for your game. Deleted 30 days after delivery."]],
+      faq: [["What are the 3 decks?", "Love is about your story. Fire is flirty and sexy. Know me shows how well you know each other."], ["How spicy is it?", "You choose: sweet, flirty or bold. Nothing explicit."], ["Can we skip a card?", "Always. You also choose what to leave out, like exes or secrets."], ["What happens to our photo?", "Used only for your game. Deleted 90 days after you pay."]],
     },
     jealous: {
       h1: ["How jealous", "would you get?"], lead: "One photo of you two. 54 situations to rate from 0 to 10.", adult: true,
       steps: [["Add a photo of you two", "You become the characters.", "duo"], ["Answer 5 quick questions", "Then see 4 cards before you pay.", "cards"], ["Find out the truth", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Read a situation out loud"], ["eye", "Pick your number in secret"], ["cup", "Guess your partner's number to win the card"]],
       box: ["54 situation cards with your names and characters", "Number cards from 0 to 10 for each player", "Box with the two of you on it"], second: "Second game, a gift for another couple",
-      faq: [["Will we end up fighting?", "It is made to laugh and talk. You choose what to leave out, like exes or work."], ["What happens to our photo?", "Used only for your game. Deleted 30 days after delivery."], ["Can friends play too?", "It is made for two, but couples can play against couples."]],
+      faq: [["Will we end up fighting?", "It is made to laugh and talk. You choose what to leave out, like exes or work."], ["What happens to our photo?", "Used only for your game. Deleted 90 days after you pay."], ["Can friends play too?", "It is made for two, but couples can play against couples."]],
     },
     cards: {
       h1: ["Your family,", "in every suit"], lead: "A real deck of 52 cards and 2 jokers. Each suit is one person you love.",
@@ -99,7 +99,7 @@
       steps: [["Write 8 family habits", "One line each. We give you ideas.", "habit"], ["Check your sample", "See 4 cards before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Draw a card. Don't show it"], ["clock", "Act it out before the sand runs out"], ["cup", "Your team guesses? Keep the card"]],
       box: ["54 cards, up to 12 with your family habits", "Sand timer", "One page with the rules", "Box with your family name"], second: "Second copy for the grandparents",
-      faq: [["What is on the other cards?", "Family scenes everybody knows, like packing the car for a trip."], ["Can small kids play?", "Yes, from age 6. Someone can read the card to them in secret."]],
+      faq: [["What is on the other cards?", "Family scenes everybody knows, like packing the car for a trip."], ["Is it hard to learn?", "No. Take a card and act it out. The others guess."]],
     },
     oldmaid: {
       h1: ["Don't get stuck", "with the grumpy one"], lead: "Old Maid with your own family. Every card has a pair, but one.",
@@ -113,28 +113,28 @@
       steps: [["Add 9 photos", "Faces, pets or places.", "faces"], ["Check your sample", "See 4 cards before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["chat", "Ask a player for a face"], ["cards", "They don't have it? Draw a card"], ["cup", "Most sets of 4 wins"]],
       box: ["36 cards: 9 photos, 4 of each", "One page with the rules", "Box with your photo and family name"], second: "Second copy for the grandparents",
-      faq: [["Can kids play before they read?", "Yes. They ask by name: do you have a grandma?"], ["What photos work best?", "One face per photo, close and clear. Pets are great too."]],
+      faq: [["How do I ask for a card?", "By name. For example: do you have a grandma?"], ["What photos work best?", "One face per photo, close and clear. Pets are great too."]],
     },
     dominoes: {
-      h1: ["Faces,", "not dots"], lead: "Dominoes for kids who don't count yet.",
+      h1: ["Faces,", "not dots"], lead: "Match the people you love, end to end.",
       steps: [["Add 7 faces", "They take the place of the dots.", "faces"], ["Check your sample", "See 4 pieces before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Take your pieces"], ["face", "Match a face to the same face"], ["cup", "First with no pieces wins"]],
       box: ["28 thick cardboard pieces, 1 by 2 inches", "7 faces in every mix", "One page with the rules", "Box with your photo and family name"], second: "Second copy for the grandparents",
-      faq: [["We are fewer than 7", "Add pets, the house or a favorite toy."], ["Is it safe for small kids?", "Pieces are 1 by 2 inches. Not for children under 3."]],
+      faq: [["We are fewer than 7", "Add pets, the house or a favorite toy."], ["Is there a minimum age?", "Yes, 14. Pieces are 1 by 2 inches, so keep them away from children under 3."]],
     },
     snakes: {
       h1: ["Up the ladder,", "down the snake"], lead: "Your proud moments go up. Your naughty ones slide down.",
       steps: [["Write 8 short stories", "One line each. We give you ideas.", "climb"], ["Check your sample", "See 4 squares before you pay.", "cards"], ["Play together", "We print it and ship it to your door.", "box"]],
       play: [["dice", "Roll and move"], ["chat", "Land on a story? Go up or slide down"], ["cup", "First to square 100 wins"]],
       box: ["Folding game board, 18 by 18 inches", "100 squares, up to 12 with your stories", "4 pawns and 1 die", "Box with your family name"], second: "Second copy for the grandparents",
-      faq: [["I can't think of 8 stories", "We show 12 ideas, like a first bike ride or paint on the wall."], ["Can small kids play?", "Yes. It is all luck, so a 4-year-old can win."]],
+      faq: [["I can't think of 8 stories", "We show 12 ideas, like a first bike ride or paint on the wall."], ["Is it hard to learn?", "No. Roll the dice, then go up or slide down. It is all luck."]],
     },
     jigsaw: {
       h1: ["Your photo,", "piece by piece"], lead: "24 classic pieces that lock together.", cta: "Create my puzzle",
       steps: [["Add one photo", "Big, clear, with good light.", "photo"], ["Check your sample", "See 4 pieces before you pay.", "lock"], ["Build it together", "We print it and ship it to your door.", "box"]],
       play: [["cards", "Mix the pieces"], ["grid", "Lock them together"], ["heart", "See your family again"]],
       box: ["24 pieces that lock together", "Finished size: 8.25 by 10.5 inches", "Box with your photo and family name"], second: "Second copy for the grandparents",
-      faq: [["What photo works best?", "The original from your phone, not a screenshot. Leave some space around the faces."], ["Is it safe for small kids?", "Not for children under 3."]],
+      faq: [["What photo works best?", "The original from your phone, not a screenshot. Leave some space around the faces."], ["Is there a minimum age?", "Yes, 14. The box has small pieces, so keep it away from children under 3."]],
     },
     twosided: {
       h1: ["Flip it over", "for the secret"], lead: "Your photo on the front. A hidden message on the back.", cta: "Create my puzzle",
@@ -235,7 +235,7 @@
     : '<div class="price1"><span class="amt" data-price="' + g.from + '">$' + g.from + '</span><span class="sale-note" data-sale hidden></span><small>' + p.second + ': <span data-second="' + g.from + '"></span> (20% off)</small>' + start(cta) + "</div>";
 
   document.getElementById("s-landing").innerHTML =
-    '<header class="nav"><details class="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary></details><a class="logo" href="index.html">TGF</a><nav class="links" aria-label="Main"><a href="family-games.html" data-type="family">Family games</a><a href="couples-games.html" data-type="couples">For couples</a><a href="kids-games.html" data-type="kids">For kids</a><a href="photo-puzzles.html" data-type="puzzles">Photo puzzles</a><a href="#how">How it works</a></nav></header>' +
+    '<header class="nav"><details class="menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary></details><a class="logo" href="index.html">TGF</a><nav class="links" aria-label="Main"><a href="family-games.html" data-type="family">Family games</a><a href="couples-games.html" data-type="couples">For couples</a><a href="quick-games.html" data-type="quick">Quick games</a><a href="photo-puzzles.html" data-type="puzzles">Photo puzzles</a><a href="#how">How it works</a></nav></header>' +
     '<div class="hero"><div class="hero-copy"><h1>' + p.h1[0] + ' <span class="u">' + p.h1[1] + '<svg viewBox="0 0 100 9" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6C25 1 70 1 99 5 70 4 30 5 1 8z" fill="#d94e18"/></svg></span></h1><p class="lead">' + p.lead + '</p><button class="btn" id="ctaStart" type="button">' + cta + '</button></div><div class="hero-art" data-art="' + id + '"></div></div>' +
     '<p class="strip">' + (p.adult ? "For adults only, 18+" : "See a sample before you pay") + "</p>" +
     '<div class="band mint" id="how"><h2>Just 3 simple steps</h2><p class="intro">About 5 minutes on your phone</p><ol class="steps">' + p.steps.map(function (s, i) { var sc = SCENE[s[2]](); return '<li class="step"><div class="' + sc[0] + '" aria-hidden="true">' + sc[1] + '</div><div class="top"><span class="n">' + (i + 1) + "</span><b>" + s[0] + "</b></div><p>" + s[1] + "</p></li>"; }).join("") + "</ol></div>" +

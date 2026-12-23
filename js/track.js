@@ -47,18 +47,18 @@
     return m ? decodeURIComponent(m[1]) : "";
   }
 
-  // _fbc a partir de fbclid si el píxel todavía no lo creó (sirve para CAPI).
-  (function () {
-    var m = location.search.match(/[?&]fbclid=([^&]+)/);
-    if (m && !cookie("_fbc")) {
-      document.cookie = "_fbc=fb.1." + Date.now() + "." + m[1] + "; path=/; max-age=7776000; SameSite=Lax";
-    }
-  })();
-
   // Ni las pruebas locales ni los recorridos de muestra cuentan como visitas.
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]demo=1/.test(location.search)) C.ga4Id = C.metaPixelId = "";
   // Global Privacy Control: el navegador pide que no usemos la visita para anuncios.
   if (navigator.globalPrivacyControl) C.metaPixelId = "";
+
+  // _fbc a partir de fbclid si el píxel todavía no lo creó (sirve para CAPI). Sin píxel no se guarda: la persona pidió no ser seguida.
+  (function () {
+    var m = location.search.match(/[?&]fbclid=([^&]+)/);
+    if (C.metaPixelId && m && !cookie("_fbc")) {
+      document.cookie = "_fbc=fb.1." + Date.now() + "." + m[1] + "; path=/; max-age=7776000; SameSite=Lax";
+    }
+  })();
 
   if (C.ga4Id) {
     var g = document.createElement("script");

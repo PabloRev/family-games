@@ -151,6 +151,8 @@ button,input,select{font-family:inherit;color:inherit}
 .spacer.tall,.spacer:has(+ .sticky.col){flex-basis:210px}
 .q{font-size:30px;margin:14px 0 8px}
 .sub{color:var(--muted);margin-bottom:20px}
+.sub a,.pay a{color:var(--deep)}
+.pay p{margin:0 0 8px;font-size:14px;text-align:center;color:var(--muted)}
 .lab{display:block;font-weight:800;margin:18px 0 8px}
 .lab:first-of-type{margin-top:0}
 .field,.nrow input,.prow input,.prow select,.yrow select,.yrow input{width:100%;min-height:50px;font-size:17px;font-weight:600;padding:11px 14px;border:2px solid var(--field);border-radius:14px;background:#fff}
@@ -585,6 +587,7 @@ textarea.field{resize:vertical;font-family:inherit}
   .screen .err{margin-top:0}
   .sticky:not(.landing-sticky){display:flex;flex-direction:row-reverse;justify-content:flex-start;align-items:center;gap:12px;padding:16px max(32px,calc(50vw - 520px))}
   .sticky:not(.landing-sticky) .btn{width:auto;min-width:230px;margin:0}
+  .pay p{margin:0;order:1}
   .sticky:not(.landing-sticky) .btn.ghost{min-width:0;margin-right:auto}
   .faces-grid,.pgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
   .picks,.faces-grid.named{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -610,5 +613,5 @@ textarea.field{resize:vertical;font-family:inherit}
   .menu{display:none}
   .nav .links{display:flex}
   .nav .links a{border-bottom:3px solid transparent;border-top:3px solid transparent}
-  .nav .links a:hover,body[data-type=family] .links a[data-type=family],body[data-type=couples] .links a[data-type=couples],body[data-type=kids] .links a[data-type=kids],body[data-type=puzzles] .links a[data-type=puzzles]{border-bottom-color:var(--mark)}
+  .nav .links a:hover,body[data-type=family] .links a[data-type=family],body[data-type=couples] .links a[data-type=couples],body[data-type=quick] .links a[data-type=quick],body[data-type=puzzles] .links a[data-type=puzzles]{border-bottom-color:var(--mark)}
 }

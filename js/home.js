@@ -7,7 +7,6 @@
   // El primer cartel está escrito en index.html: carga al instante y se lee sin JavaScript.
   // Cada cartel lleva su foto con gente: img/portada-<juego>.jpg. "at" es la altura del recorte.
   var SLIDES = [
-    { game: "match", title: "Their first game, full of faces they know", text: "12 family photos. 24 matching cards.", at: 64, alt: "A girl turns over a card, finds her own photo and the matching card next to it, while her dad laughs" },
     { game: "puzzle", title: "Your best photo, now a puzzle", text: "Pick 24 or 48 big square pieces.", at: 42, alt: "A girl, her grandmother and a man finish a puzzle of their own family photo" },
     { game: "goose", title: "Your funniest stories, on one board", text: "Dad burned the pancakes. Go back 2.", at: 40, alt: "Two men and a girl laugh as they play a board game with their family as 3D characters" },
     { game: "jealous", title: "How well do you know your partner?", text: "A card game for couples. Ages 18+.", at: 76, alt: "A couple laughs as they play with cards that show them as 3D characters" },
@@ -54,7 +53,7 @@
     $("catNav").innerHTML = [{ id: "all", name: "All" }].concat(window.CATEGORIES).map(function (c) { return '<button type="button" class="chip" data-cat="' + c.id + '">' + esc(c.name) + "</button>"; }).join("");
     all("[data-cat]").forEach(function (b) { b.onclick = function () { filter(b.getAttribute("data-cat")); $("catMsg").textContent = all(b.getAttribute("data-cat") === "all" ? ".gcard" : ".shelf:not([hidden]) .gcard").length + " games"; }; });
     all("[data-all]").forEach(function (b) {
-      b.textContent = "See all " + b.closest(".shelf").querySelectorAll(".gcard").length + " " + { family: "family games", kids: "games for kids", puzzles: "puzzles", couples: "games for couples" }[b.getAttribute("data-all")];
+      b.textContent = "See all " + b.closest(".shelf").querySelectorAll(".gcard").length + " " + { family: "family games", quick: "quick games", puzzles: "puzzles", couples: "games for couples" }[b.getAttribute("data-all")];
       b.onclick = function () { var c = b.getAttribute("data-all"); document.querySelector('[data-cat="' + c + '"]').click(); $("catNav").scrollIntoView({ block: "center" }); document.querySelector('[data-cat="' + c + '"]').focus({ preventScroll: true }); };
     });
     filter((history.state || {}).cat || "all");

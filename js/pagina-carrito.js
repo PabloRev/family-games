@@ -69,7 +69,7 @@
       (rate ? '<form class="row zip" id="zipForm" novalidate><label for="zip">Ship to ZIP code</label><input id="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="33101" value="' + esc(zip) + '" aria-describedby="zipErr"><b id="shipCost"></b></form><p class="err" id="zipErr" role="alert" hidden></p>' + shipHtml() + (Pay.enabled ? "" : '<p class="muted small">Sample rate, only for this demo.</p>')
         : '<div class="row"><span>Shipping (US)</span><b>Added at checkout</b></div>') +
       '<div class="row total"><span>' + (rate && !rates ? "Total before shipping" : "Total") + "</span><b>" + money(sum) + "</b></div></div>" +
-      '<p class="err" id="payErr" role="alert"' + (warn ? "" : " hidden") + ">" + esc(warn) + '</p><div class="spacer"></div><div class="sticky"><button class="btn" id="payBtn" type="button">Continue to payment</button></div>';
+      '<p class="err" id="payErr" role="alert"' + (warn ? "" : " hidden") + ">" + esc(warn) + '</p><div class="spacer"></div><div class="sticky pay"><p>By paying, you agree to our <a href="terms.html" target="_blank" rel="noopener">Terms</a>.</p><button class="btn" id="payBtn" type="button">Continue to payment</button></div>';
     wire(a, p);
   }
 

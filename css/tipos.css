@@ -3,7 +3,7 @@
    Todo es pastel, así que el texto encima va oscuro. --mark es el borde y lo que marca una elección: más oscuro para que se vea. */
 [data-type=family]{--brand:#c3dbf8;--deep:#1d4a86;--peach:#e8f1fc;--cream:#f6fafe;--mint:#ebf4fc;--card:#fff;--line:#c9dcf2;--tint:#dceafa;--a:#c9dffa;--b:#e4f0fd;--on:#2e2b33;--u:#8dbdf2;--mark:#3b74b9}
 [data-type=couples]{--brand:#ffc9bb;--deep:#8f2a1c;--peach:#ffebe4;--cream:#fff8f5;--mint:#fff1e8;--card:#fff;--line:#f6d2c5;--tint:#ffe2d7;--a:#ffc6bb;--b:#ffe3c6;--on:#2e2b33;--u:#ff9c86;--mark:#bf4f3b}
-[data-type=kids]{--brand:#ffe5a0;--deep:#7a4a00;--peach:#fff5d8;--cream:#fffcf2;--mint:#fff3e2;--card:#fff;--line:#f1dfab;--tint:#fff0c6;--a:#fff0b3;--b:#ffdfb8;--on:#2e2b33;--u:#ffc36a;--mark:#976000}
+[data-type=quick]{--brand:#ffe5a0;--deep:#7a4a00;--peach:#fff5d8;--cream:#fffcf2;--mint:#fff3e2;--card:#fff;--line:#f1dfab;--tint:#fff0c6;--a:#fff0b3;--b:#ffdfb8;--on:#2e2b33;--u:#ffc36a;--mark:#976000}
 [data-type=puzzles]{--brand:#c0e8d0;--deep:#1c5c3c;--peach:#e7f6ed;--cream:#f6fbf8;--mint:#ecf8f1;--card:#fff;--line:#c6e4d2;--tint:#daf0e2;--a:#c4ead3;--b:#e5f6e1;--on:#2e2b33;--u:#85cda3;--mark:#2f8056}
 
 /* Lo que se imprime (cartas, tablero, caja) mantiene su color real en todos los tipos. */

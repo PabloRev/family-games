@@ -26,7 +26,7 @@ Se edita a mano. El generador viejo (`tools/build_pages.sh`) no se usa más: pis
 Todo arranca vacío: no mide nada y el botón de pago dice "Checkout is not open yet".
 - `metaPixelId`, `ga4Id`: IDs de Meta y GA4.
 - `apiUrl`, `apiKey`: dirección de las funciones de Supabase y clave pública. Vacío = no se puede pagar.
-- `leadEndpoint`: función que guarda el mail del paso a paso por 7 días. Vacío = no se guarda. Con `?demo=1` no se guarda nada.
+- `leadEndpoint`: función que guarda el mail del paso a paso, hasta 12 meses sin actividad. Vacío = no se guarda. Con `?demo=1` no se guarda nada.
 - Nunca poner una clave de Stripe (`sk_...`) en este repo: todo lo que está acá es público.
 
 ## Pago

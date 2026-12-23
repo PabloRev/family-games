@@ -17,7 +17,7 @@
   var DECK = ["cards", "poker", "couplecards"].indexOf(GAME) >= 0; // mazo de póker: cada palo es una persona
   var CAST = DECK || GAME === "crazy", PUZ = G.cat === "puzzles", TOLD = ["goose", "ludo", "charades", "snakes"].indexOf(GAME) >= 0;
   // Piezas cuadradas de 2 pulgadas: es lo que corta la imprenta. El encastre clásico no entra (pide 3 mm entre cortes).
-  var PIECES = { 24: { cols: 6, rows: 4, size: "12 x 8 inches", tip: "Ages 4+" }, 48: { cols: 8, rows: 6, size: "16 x 12 inches", tip: "Ages 6+" } };
+  var PIECES = { 24: { cols: 6, rows: 4, size: "12 x 8 inches", tip: "Easy" }, 48: { cols: 8, rows: 6, size: "16 x 12 inches", tip: "Not so easy" } };
 
   var DECADES = ["1940s", "1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s", "2020s"];
   // Trivia: las 108 preguntas viven en servidor/src/trivia.ts. Acá van solo las que se ven en la muestra y las ideas para el cliente.
@@ -765,6 +765,7 @@
   function validEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "").trim()); }
   VIEWS.email = function () {
     var s = screen("What's your email?", "We use it for your order, a few reminders about this game, and game ideas about every two weeks. Unsubscribe anytime. Adults only.");
+    s.querySelector(".sub").insertAdjacentHTML("beforeend", ' <a href="privacy.html" target="_blank" rel="noopener">Privacy</a>');
     s.insertAdjacentHTML("beforeend", '<input class="field" id="email" type="email" inputmode="email" autocomplete="email" placeholder="you@email.com" aria-label="Email"><p class="err" id="emailErr" role="alert" hidden>Check the email address.</p>');
     var inp = $("email"); inp.value = st.email;
     var b = footer(s, [{ label: "Show my sample", id: "emailNext", onclick: async function () {
