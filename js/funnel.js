@@ -32,7 +32,9 @@
   function active() { return st.faces.filter(function (f) { return !f.off; }); }
   function realCount() { return active().filter(function (f) { return !f.guest; }).length; }
   function guestCount() { return active().filter(function (f) { return f.guest; }).length; }
-  function maxGuests(size) { return Math.floor(size / 3); }
+  // Alcanza con 4 caras propias. El resto lo completan los invitados, sin repetir. El servidor cuida la misma regla (juego.ts).
+  var MIN_OWN = 4;
+  function maxGuests(size) { return Math.min(size - MIN_OWN, GUESTS.length); }
   function inSample(f) { return !!st.sample && st.sample.ids.indexOf(f.id) >= 0; }
   function chosen() {
     // Las mejores N: primero las que ya están en la muestra, después reales nítidas, chicas e invitados.
@@ -257,7 +259,7 @@
     var minReal = st.size - maxGuests(st.size);
     var txt;
     if (total >= st.size) txt = total > st.size ? "We use your " + st.size + " clearest faces." + (st.size < 24 ? " Pick a bigger size to include everyone." : "") : st.size + " of " + st.size + ". Ready.";
-    else if (real < minReal) txt = have + " of " + st.size + ". Add another photo. You need at least " + minReal + " real faces for " + st.size + ".";
+    else if (real < minReal) txt = have + " of " + st.size + ". Add another photo. The " + st.size + "-face game needs " + minReal + " or more of your own faces.";
     else txt = have + " of " + st.size + ". Add another photo or fill " + (st.size - total) + " spots with guest characters.";
     $("meterTxt").textContent = txt;
     $("countNext").disabled = total < st.size;

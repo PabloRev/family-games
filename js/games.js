@@ -8,7 +8,7 @@
     { id: "couples", name: "For couples", url: "couples-games.html", more: "All about couples games", line: "For two adults" },
   ];
   window.GAMES = [
-    { id: "whos-who", cat: "family", url: "whos-who.html", name: "Who's Who", line: "Guess the family member. Every face is someone you love.", players: "2 players", age: "Ages 14+", time: "10 min", from: 79, sku: "juego-12" },
+    { id: "whos-who", cat: "family", url: "whos-who.html", name: "Who's Who", line: "Guess the secret face. Your family hides among our guests.", players: "2 players", age: "Ages 14+", time: "10 min", from: 79, sku: "juego-12" },
     { id: "timeline", cat: "family", url: "timeline.html", name: "Family Timeline", line: "Put your family's moments in order. Who remembers the year?", players: "2 to 8 players", age: "Ages 14+", time: "20 min", from: 79, sku: "timeline-54" },
     { id: "trivia", cat: "family", url: "trivia.html", name: "Family Trivia", line: "108 questions. Vote for the face. The most votes keeps the card.", players: "3 to 7 players", age: "Ages 14+", time: "30 min", from: 59, sku: "trivia-100" },
     { id: "board", cat: "family", url: "board-game.html", name: "Family Board Game", line: "Roll through grandma's house, the beach trip and every family place.", players: "2 to 6 players", age: "Ages 14+", time: "45 min", from: 119, sku: "board-1" },

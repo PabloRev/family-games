@@ -628,3 +628,10 @@ textarea.field{resize:vertical;font-family:inherit}
   .nav .links a{border-bottom:3px solid transparent;border-top:3px solid transparent}
   .nav .links a:hover,body[data-type=family] .links a[data-type=family],body[data-type=couples] .links a[data-type=couples],body[data-type=quick] .links a[data-type=quick],body[data-type=puzzles] .links a[data-type=puzzles]{border-bottom-color:var(--mark)}
 }
+
+/* Who's Who: la familia mezclada con los invitados */
+.crowd-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 10px;text-align:center}
+.crowd-grid span{position:relative;display:block;background:#fff;border-radius:12px;padding:5px;box-shadow:0 5px 14px rgba(70,40,20,.16)}
+.crowd-grid img{display:block;width:100%;aspect-ratio:5/6;object-fit:cover;border-radius:8px}
+.crowd-grid .own{box-shadow:0 0 0 4px var(--mark),0 5px 14px rgba(70,40,20,.2)}
+.crowd-grid b{position:absolute;left:50%;top:-13px;transform:translateX(-50%);background:var(--brand);color:var(--onb);border-radius:99px;padding:2px 9px 3px;font:600 14px/1.2 Fredoka,sans-serif;white-space:nowrap}
