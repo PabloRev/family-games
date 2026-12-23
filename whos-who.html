@@ -206,11 +206,15 @@
   <div class="sticky"><button class="btn" id="previewNext" type="button">Love them, continue</button></div>
 </section>
 
-<!-- 9. CONTROL DE NOMBRES -->
-<section class="screen" id="s-review" data-step="9" data-name="review_names" hidden>
+<!-- 9. FOTO DE LA CAJA: la arma js/caja.js -->
+<section class="screen" id="s-box" data-step="9" data-name="box" hidden></section>
+
+<!-- 10. CONTROL DE NOMBRES -->
+<section class="screen" id="s-review" data-step="10" data-name="review_names" hidden>
   <h2 class="q">Check every name</h2>
   <p class="sub">We print them exactly like this.</p>
   <label class="lab" for="boxName">On the box</label>
+  <div id="boxShow"></div>
   <input class="field" id="boxName" type="text" maxlength="40">
   <p class="lab">On the cards</p>
   <div class="names" id="reviewList"></div>
@@ -227,6 +231,7 @@
 <script src="js/games.js"></script>
 <script src="js/precios.js"></script>
 <script src="js/crops.js"></script>
+<script src="js/caja.js"></script>
 <script src="js/carrito.js"></script>
 <script src="js/fotos.js"></script>
 <script src="js/naipes.js"></script>

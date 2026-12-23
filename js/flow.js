@@ -253,13 +253,16 @@
     var end = MORE[g][0] === PHOTO ? ["email", "loading", "preview", "review"] : ["pick", "email", "loading", "preview", "review"];
     FLOWS[g] = MORE[g].concat(end.map(function (t) { return { id: t, type: t }; }));
   });
+  // Los juegos con foto en la caja la piden después de la muestra, antes del control final.
+  var BOX = Caja.has(GAME);
+  if (BOX) FLOWS[GAME] = FLOWS[GAME].slice(0, -1).concat({ id: "box", type: "box" }, FLOWS[GAME].slice(-1));
   var STEPS = FLOWS[GAME];
   var COUNTED = STEPS.filter(function (s) { return s.type !== "loading"; });
 
   // Si ya hay un juego en el carrito, el mail y el apellido vienen puestos.
   function fresh() {
     var l = Cart.last(), mine = window.GAMES.byId(GAME).cat === "couples", same = l && (window.GAMES.byId(window.SKUS[l.sku].game).cat === "couples") === mine;
-    return { id: uid(), family: same && !mine ? l.family : "", photos: [], people: [], own: [], places: {}, memories: ["", "", ""], stories: {}, couple: ["", ""], ask: {}, out: [], place: "", adults: false, title: "", shout: "", grumpy: "", back: { text: "", src: "" }, pieces: 24, picked: [], sample: null, consent: false, email: l ? l.email : "", line: "", order: null };
+    return { id: uid(), family: same && !mine ? l.family : "", photos: [], people: [], own: [], places: {}, memories: ["", "", ""], stories: {}, couple: ["", ""], ask: {}, out: [], box: null, place: "", adults: false, title: "", shout: "", grumpy: "", back: { text: "", src: "" }, pieces: 24, picked: [], sample: null, consent: false, email: l ? l.email : "", line: "", order: null };
   }
   var st = Object.assign(fresh(), load());
   function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
@@ -319,6 +322,7 @@
     if (s.type === "pick") return !!st.sample || picked().length === N;
     if (s.type === "email") return validEmail(st.email);
     if (s.type === "loading") return !!st.sample;
+    if (s.type === "box") return Caja.ready(st);
     if (s.type === "review") return !missing();
     return true;
   }
@@ -568,7 +572,7 @@
       var small = src && Math.max(info.w, info.h) < 1800;
       $("photoErr").textContent = gif ? Crops.NO_GIF : !src ? "We can't open this file. Try a JPG or PNG photo." : "This photo is too small to print well. Pick a bigger one, not a screenshot.";
       $("photoErr").hidden = !!src && !small;
-      if (src && !small) set({ id: pid, src: src, w: info.w, h: info.h }); else draw();
+      if (src && !small) { set({ id: pid, src: src, w: info.w, h: info.h }); await Caja.suggest(f, st, save); } else draw();
     };
     $("consent").checked = !!st.consent;
     $("consent").onchange = function () { st.consent = this.checked; save(); draw(); };
@@ -889,6 +893,12 @@
     if (!st.seen) { st.seen = true; save(); sendLead({ email: st.email, juego: GAME, recorrido: st.id, paso: "muestra" }); }
   };
 
+  // ---------- la foto de la caja ----------
+  VIEWS.box = function () {
+    var s = document.createElement("section"); s.className = "screen"; flow.appendChild(s);
+    Caja.paint(s, { game: GAME, name: G.name, st: function () { return st; }, save: save, next: next, demo: DEMO, sample: GAME === "couplecards" ? "img/portada-jealous-750.jpg" : "img/portada-puzzle-750.jpg" });
+  };
+
   // ---------- control antes de pagar: los datos del cliente, no las cartas ----------
   function missing() {
     var k = st.family.trim() ? 0 : 1;
@@ -913,7 +923,8 @@
     var s = screen({ timeline: "Check every year", trivia: "Check names and questions", board: "Check every place", ludo: "Check names and stories", goose: "Check every story", spicy: "Check your names", jealous: "Check your names", never: "Check your names", knowme: "Check your names", coupons: "Check your names", couplecards: "Check your names and cards", cards: "Check names and suits", poker: "Check names and suits", crazy: "Check your game", charades: "Check every line", snakes: "Check every story", twosided: "Check your message" }[GAME] || "Check the name on the box", "We print it exactly like this."), b;
     function check() { if (!b) return; var m = missing(); b[0].el.disabled = m > 0; b[0].el.textContent = m ? m + (m === 1 ? " is missing" : " are missing") : st.line ? "Save changes" : "Add to cart"; }
     function group(title) { s.insertAdjacentHTML("beforeend", '<p class="lab">' + title + "</p>"); var d = document.createElement("div"); d.className = "names"; s.appendChild(d); return d; }
-    textRow(group("On the box"), "", st.family, "Family name", 40, function (v) { st.family = v; check(); });
+    var onBox = group("On the box"), label = BOX && Caja.review(onBox, { game: GAME, name: G.name, st: function () { return st; }, change: function () { go("box"); } });
+    textRow(onBox, "", st.family, "Family name", 40, function (v) { st.family = v; if (label) label(v); check(); });
     if (GAME === "timeline") { s.insertAdjacentHTML("beforeend", '<p class="lab">On the cards</p>'); yearRows(s, check); }
     if (GAME === "trivia") {
       var fg = group("On the vote cards"); st.photos.forEach(function (p) { textRow(fg, st.sample.src[p.id] || p.src, p.name, "Name", 14, function (v) { p.name = v; check(); }); });
@@ -980,7 +991,8 @@
   function make() {
     var files = st.photos.map(function (p) { return p.id; });
     if (GAME === "twosided" && st.back.src) files.push(st.back.id);
-    return { content: content(), files: files, consent: !!st.consent, demo: st.photos.some(function (p) { return p.demo; }) };
+    var c = content(); if (BOX) c.caja = Caja.order(st, files);
+    return { content: c, files: files, consent: !!st.consent, demo: st.photos.concat(st.box || []).some(function (p) { return p.demo; }) };
   }
 
   // ---------- al carrito ----------

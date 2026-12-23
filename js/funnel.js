@@ -1,12 +1,12 @@
 // Paso a paso de Who's Who. Mobile first.
-// 1 nombre, 2 foto, 3 caras, 4 cantidad, 5 nombres, 6 elegir muestra, 7 mail, 8 muestra, 9 control de nombres. Después va al carrito.
+// 1 nombre, 2 foto, 3 caras, 4 cantidad, 5 nombres, 6 elegir muestra, 7 mail, 8 muestra, 9 foto de la caja, 10 control de nombres. Después va al carrito.
 // El cliente ve 4 personajes. El resto va tapado, antes y después de pagar.
 // La generación se conecta en js/studio.js. El precio que se cobra lo decide el servidor; el de acá es solo para mostrar.
 (function () {
   var PRICES = {};
   [12, 16, 24].forEach(function (s) { PRICES[s] = Price.now("whos-who", window.SKUS["juego-" + s].price); });
   var SIZES = [12, 16, 24];
-  var TOTAL_STEPS = 9;
+  var TOTAL_STEPS = 10;
   var N = Studio.SAMPLE;
   var ITEM_NAME = "Family Who's Who";
   var KEY = "jf_state2";
@@ -17,7 +17,7 @@
   // Si ya hay un juego de familia en el carrito, el mail y el apellido vienen puestos.
   function fresh() {
     var l = Cart.last(), same = l && window.GAMES.byId(window.SKUS[l.sku].game).cat !== "couples";
-    return { id: uid(), family: same ? l.family : "", faces: [], size: 12, email: l ? l.email : "", consent: false, picked: [], sample: null, line: "", order: null };
+    return { id: uid(), family: same ? l.family : "", faces: [], size: 12, email: l ? l.email : "", consent: false, picked: [], sample: null, box: null, line: "", order: null };
   }
   var st = Object.assign(fresh(), load());
   var lastPhoto = null, manualBoxes = [], uploading = false;
@@ -44,7 +44,7 @@
   function addFace(f) { return Object.assign({ id: uid(), small: false, guest: false, off: false, name: "" }, f); }
 
   // ---------- navegación ----------
-  var SCREENS = ["landing", "name", "photo", "faces", "count", "names", "pick", "email", "loading", "preview", "review"];
+  var SCREENS = ["landing", "name", "photo", "faces", "count", "names", "pick", "email", "loading", "preview", "box", "review"];
   var current = null;
 
   function show(name, push) {
@@ -74,6 +74,7 @@
     if (from("email") && !st.sample && picked().length < N) return "pick";
     if (from("loading") && !validEmail(st.email)) return "email";
     if (from("preview") && !st.sample) return "email";
+    if (from("review") && !Caja.ready(st)) return "box";
     return name;
   }
 
@@ -95,6 +96,7 @@
     email: function () { $("email").value = st.email; $("emailNext").disabled = !validEmail(st.email); },
     loading: runLoading,
     preview: renderPreview,
+    box: renderBox,
     review: renderReview,
   };
 
@@ -384,18 +386,26 @@
     T.track("preview_generated", { faces_total: open.length, faces: st.size });
     if (!st.seen) { st.seen = true; save(); sendLead({ email: st.email, juego: "whos-who", recorrido: st.id, paso: "muestra" }); }
   }
-  $("previewNext").onclick = function () {
-    show("review");
-  };
+  $("previewNext").onclick = function () { show("box"); };
 
-  // ---------- 9 control de nombres ----------
+  // ---------- 9 foto de la caja ----------
+  function renderBox() {
+    Caja.paint($("s-box"), { game: "whos-who", name: ITEM_NAME, st: function () { return st; }, save: save, next: function () { show("review"); }, demo: DEMO, sample: "img/portada-puzzle-750.jpg" });
+  }
+
+  // ---------- 10 control de nombres ----------
   function checkReview() {
     var m = unnamed() + (st.family.trim() ? 0 : 1);
     $("reviewNext").disabled = m > 0;
     $("reviewNext").textContent = m ? m + (m === 1 ? " name is missing" : " names are missing") : st.line ? "Save changes" : "Add to cart";
   }
-  function renderReview() { $("boxName").value = st.family; nameRows($("reviewList"), 0, checkReview); checkReview(); }
-  $("boxName").oninput = function () { st.family = this.value; save(); checkReview(); };
+  var boxLabel = null;
+  function renderReview() {
+    $("boxShow").innerHTML = "";
+    boxLabel = Caja.review($("boxShow"), { game: "whos-who", name: ITEM_NAME, st: function () { return st; }, change: function () { show("box"); } });
+    $("boxName").value = st.family; nameRows($("reviewList"), 0, checkReview); checkReview();
+  }
+  $("boxName").oninput = function () { st.family = this.value; save(); if (boxLabel) boxLabel(this.value); checkReview(); };
   $("reviewFaces").onclick = function () { show("faces"); };
   $("reviewSize").onclick = function () { show("count"); };
 
@@ -408,7 +418,7 @@
       if (f.guest) return { invitado: f.src.replace(/^.*invitado-|\.jpg$/g, ""), nombre: name };
       files.push(f.id); return { archivo: files.length, nombre: name };
     });
-    return { content: { fotos: fotos, muestra: picked().map(function (f) { return f.name.trim(); }) }, files: files, consent: !!st.consent, demo: list.some(function (f) { return f.demo; }) };
+    return { content: { fotos: fotos, caja: Caja.order(st, files), muestra: picked().map(function (f) { return f.name.trim(); }) }, files: files, consent: !!st.consent, demo: list.concat(st.box).some(function (f) { return f.demo; }) };
   }
 
   // ---------- al carrito ----------
