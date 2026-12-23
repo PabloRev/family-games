@@ -45,6 +45,8 @@
 
   // Ni las pruebas locales ni los recorridos de muestra cuentan como visitas.
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) || /[?&]demo=1/.test(location.search)) C.ga4Id = C.metaPixelId = "";
+  // Global Privacy Control: el navegador pide que no usemos la visita para anuncios.
+  if (navigator.globalPrivacyControl) C.metaPixelId = "";
 
   if (C.ga4Id) {
     var g = document.createElement("script");
@@ -63,6 +65,10 @@
       if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = [];
       t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
     })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+    // Solo los eventos de este archivo. Sin esto, Meta junta solo los textos de los botones y de la página.
+    window.fbq("set", "autoConfig", false, C.metaPixelId);
+    // Cada paso del armado cambia la dirección. Sin esto, Meta cuenta una visita por paso.
+    window.fbq.disablePushState = true;
     window.fbq("init", C.metaPixelId);
     window.fbq("track", "PageView");
   }
