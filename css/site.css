@@ -437,7 +437,7 @@ textarea.field{resize:vertical;font-family:inherit}
 .legal h1{margin-bottom:8px}
 .legal h2{font-size:23px;margin-top:32px;margin-bottom:8px}
 .legal p{margin-bottom:12px}
-.legal ul{margin:0 0 12px;padding-left:22px}
+.legal ul{margin:0 auto 12px;padding-left:22px}
 .legal li{margin-bottom:6px}
 .mails{min-height:46vh}
 .mails .btn{margin:14px 0}
