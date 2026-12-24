@@ -47,7 +47,7 @@
     var nav = document.querySelector(".nav"), n = Cart.count(); if (!nav) return;
     var a = nav.querySelector(".cartlink") || nav.appendChild(document.createElement("a"));
     a.className = "cartlink"; a.href = Cart.url(); a.setAttribute("aria-label", "Cart, " + (n === 1 ? "1 game" : n + " games"));
-    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg>' + (n ? "<b>" + n + "</b>" : "");
+    a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5h2.6l2.7 11.3a1.6 1.6 0 0 0 1.6 1.2h8.6a1.6 1.6 0 0 0 1.6-1.2L21 7.5H5.6"/><circle cx="9.6" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>' + (n ? "<b>" + n + "</b>" : "");
   }
 
   // data-price y data-second llevan el precio normal; acá se les aplica la oferta o el descuento de la segunda copia.
